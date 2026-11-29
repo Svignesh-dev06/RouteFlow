@@ -63,6 +63,10 @@ app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 
+app.get('/', (req, res) => {
+  res.send('Welcome to the RouteFlow API');
+});
+
 (async () => {
   if (!process.env.JWT_SECRET) {
     console.error('JWT_SECRET is not configured. Set it in Backend/.env.');
