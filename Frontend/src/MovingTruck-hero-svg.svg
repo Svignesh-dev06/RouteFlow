@@ -1,0 +1,903 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="RouteFlow logistics delivery truck driving on a road with parallax city background">
+  <defs>
+    <style>
+      .mm-bg-far {
+        animation: mmScrollFar 28s linear infinite;
+        will-change: transform;
+      }
+      .mm-bg-mid {
+        animation: mmScrollMid 16s linear infinite;
+        will-change: transform;
+      }
+      .mm-trees {
+        animation: mmScrollTrees 9.5s linear infinite;
+        will-change: transform;
+      }
+      .mm-road-dashes {
+        animation: mmRoadScroll 1.15s linear infinite;
+        will-change: transform;
+      }
+      .mm-road-grain {
+        animation: mmRoadGrain 0.55s linear infinite;
+        will-change: transform;
+      }
+      .mm-truck-drive {
+        animation: mmTruckCruise 11s ease-in-out infinite;
+        will-change: transform;
+      }
+      .mm-chassis-bounce {
+        animation: mmSuspension 0.85s ease-in-out infinite;
+        transform-origin: 820px 620px;
+        will-change: transform;
+      }
+      .mm-cab-tilt {
+        animation: mmCabPitch 0.85s ease-in-out infinite;
+        transform-origin: 1095px 600px;
+        will-change: transform;
+      }
+      .mm-wheel-spin {
+        animation: mmSpin 1.15s linear infinite;
+        will-change: transform;
+      }
+      .mm-wheel-shadow {
+        animation: mmShadowPulse 0.85s ease-in-out infinite;
+        transform-origin: center;
+        will-change: transform, opacity;
+      }
+      .mm-streak-1 {
+        animation: mmStreakMove1 1.4s linear infinite;
+        will-change: transform, opacity;
+      }
+      .mm-streak-2 {
+        animation: mmStreakMove2 1.85s linear infinite;
+        will-change: transform, opacity;
+      }
+      .mm-streak-3 {
+        animation: mmStreakMove3 1.1s linear infinite;
+        will-change: transform, opacity;
+      }
+      .mm-headlight-beam {
+        animation: mmBeamPulse 2.4s ease-in-out infinite;
+        will-change: opacity;
+      }
+
+      @keyframes mmScrollFar {
+        0% { transform: translate3d(0px, 0px, 0); }
+        100% { transform: translate3d(-1600px, 0px, 0); }
+      }
+      @keyframes mmScrollMid {
+        0% { transform: translate3d(0px, 0px, 0); }
+        100% { transform: translate3d(-1600px, 0px, 0); }
+      }
+      @keyframes mmScrollTrees {
+        0% { transform: translate3d(0px, 0px, 0); }
+        100% { transform: translate3d(-1600px, 0px, 0); }
+      }
+      @keyframes mmRoadScroll {
+        0% { transform: translate3d(0px, 0px, 0); }
+        100% { transform: translate3d(-400px, 0px, 0); }
+      }
+      @keyframes mmRoadGrain {
+        0% { transform: translate3d(0px, 0px, 0); }
+        100% { transform: translate3d(-320px, 0px, 0); }
+      }
+      @keyframes mmTruckCruise {
+        0% { transform: translate3d(-34px, 0px, 0); }
+        50% { transform: translate3d(34px, 0px, 0); }
+        100% { transform: translate3d(-34px, 0px, 0); }
+      }
+      @keyframes mmSuspension {
+        0%, 100% { transform: translate3d(0px, 0px, 0) rotate(0deg); }
+        25% { transform: translate3d(0px, -2.5px, 0) rotate(-0.18deg); }
+        50% { transform: translate3d(0px, 1.5px, 0) rotate(0.12deg); }
+        75% { transform: translate3d(0px, -1.8px, 0) rotate(-0.1deg); }
+      }
+      @keyframes mmCabPitch {
+        0%, 100% { transform: translate3d(0px, 0px, 0) rotate(0deg); }
+        25% { transform: translate3d(0px, -2px, 0) rotate(0.45deg); }
+        50% { transform: translate3d(0px, 2.2px, 0) rotate(-0.35deg); }
+        75% { transform: translate3d(0px, -1.2px, 0) rotate(0.2deg); }
+      }
+      @keyframes mmSpin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+      @keyframes mmShadowPulse {
+        0%, 100% { transform: scaleX(1); opacity: 0.72; }
+        50% { transform: scaleX(0.95); opacity: 0.56; }
+      }
+      @keyframes mmStreakMove1 {
+        0% { transform: translate3d(180px, 0px, 0); opacity: 0; }
+        20% { opacity: 0.65; }
+        80% { opacity: 0.55; }
+        100% { transform: translate3d(-560px, 0px, 0); opacity: 0; }
+      }
+      @keyframes mmStreakMove2 {
+        0% { transform: translate3d(240px, 0px, 0); opacity: 0; }
+        25% { opacity: 0.5; }
+        80% { opacity: 0.4; }
+        100% { transform: translate3d(-640px, 0px, 0); opacity: 0; }
+      }
+      @keyframes mmStreakMove3 {
+        0% { transform: translate3d(120px, 0px, 0); opacity: 0; }
+        15% { opacity: 0.75; }
+        85% { opacity: 0.6; }
+        100% { transform: translate3d(-480px, 0px, 0); opacity: 0; }
+      }
+      @keyframes mmBeamPulse {
+        0%, 100% { opacity: 0.36; }
+        50% { opacity: 0.52; }
+      }
+
+      .mm-tire-front { transform-box: fill-box; transform-origin: center; }
+      .mm-tire-rear1 { transform-box: fill-box; transform-origin: center; }
+      .mm-tire-rear2 { transform-box: fill-box; transform-origin: center; }
+
+      .mm-brand-title {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-weight: 800;
+        letter-spacing: 3.5px;
+      }
+      .mm-brand-sub {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-weight: 600;
+        letter-spacing: 4.2px;
+      }
+    </style>
+
+    
+    <linearGradient id="skyMistGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e8f1fb" stop-opacity="0.32" />
+      <stop offset="65%" stop-color="#f4f8fd" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+
+    
+    <linearGradient id="farBldgLight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c3d4e8" stop-opacity="0.65" />
+      <stop offset="100%" stop-color="#dce7f4" stop-opacity="0.35" />
+    </linearGradient>
+    <linearGradient id="farBldgDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#a8bdd6" stop-opacity="0.62" />
+      <stop offset="100%" stop-color="#c8d8eb" stop-opacity="0.32" />
+    </linearGradient>
+
+    
+    <linearGradient id="midBldgFront" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#98b0cc" stop-opacity="0.72" />
+      <stop offset="100%" stop-color="#b9cde3" stop-opacity="0.45" />
+    </linearGradient>
+    <linearGradient id="midBldgSide" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7c97b8" stop-opacity="0.68" />
+      <stop offset="100%" stop-color="#9cb4d1" stop-opacity="0.4" />
+    </linearGradient>
+
+    
+    <linearGradient id="treeCanopyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6b968c" stop-opacity="0.75" />
+      <stop offset="100%" stop-color="#487067" stop-opacity="0.65" />
+    </linearGradient>
+    <linearGradient id="treeHighlightGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#95bfb5" stop-opacity="0.65" />
+      <stop offset="100%" stop-color="#6b968c" stop-opacity="0" />
+    </linearGradient>
+
+    
+    <linearGradient id="roadSurfaceGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#283344" />
+      <stop offset="18%" stop-color="#1e2736" />
+      <stop offset="75%" stop-color="#161d29" />
+      <stop offset="100%" stop-color="#10151e" />
+    </linearGradient>
+    <linearGradient id="curbTopGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b8c4d4" />
+      <stop offset="100%" stop-color="#8c99ad" />
+    </linearGradient>
+    <linearGradient id="curbFaceGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#627085" />
+      <stop offset="100%" stop-color="#3f4a5c" />
+    </linearGradient>
+
+    
+    <linearGradient id="cargoMainWhite" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="52%" stop-color="#f6f9fc" />
+      <stop offset="88%" stop-color="#e5ecf5" />
+      <stop offset="100%" stop-color="#cfd9e6" />
+    </linearGradient>
+    <linearGradient id="cargoRoofGrad" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0%" stop-color="#eef4fa" />
+      <stop offset="65%" stop-color="#dbe5f2" />
+      <stop offset="100%" stop-color="#c3d1e3" />
+    </linearGradient>
+    <linearGradient id="cargoFrontFaceGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e9eff7" />
+      <stop offset="100%" stop-color="#c2cedf" />
+    </linearGradient>
+    <linearGradient id="cargoUnderShadow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b1322" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#0b1322" stop-opacity="0" />
+    </linearGradient>
+
+    
+    <linearGradient id="navyMetalGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1b3564" />
+      <stop offset="35%" stop-color="#102244" />
+      <stop offset="78%" stop-color="#09152c" />
+      <stop offset="100%" stop-color="#050c1a" />
+    </linearGradient>
+    <linearGradient id="royalBlueGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f2a83b" />
+      <stop offset="48%" stop-color="#d47a12" />
+      <stop offset="100%" stop-color="#9d4b0b" />
+    </linearGradient>
+    <linearGradient id="royalCabSideGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f0a237" />
+      <stop offset="45%" stop-color="#c96a10" />
+      <stop offset="85%" stop-color="#9d4b0b" />
+      <stop offset="100%" stop-color="#713609" />
+    </linearGradient>
+    <linearGradient id="cabRoofAeroGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f6bd63" />
+      <stop offset="55%" stop-color="#dc841c" />
+      <stop offset="100%" stop-color="#a6510d" />
+    </linearGradient>
+
+    
+    <linearGradient id="cyanAccentGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e99a2e" />
+      <stop offset="55%" stop-color="#ffd17c" />
+      <stop offset="100%" stop-color="#fff0d2" />
+    </linearGradient>
+    <linearGradient id="cyanGlowBand" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffc46b" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#e9942e" stop-opacity="0.85" />
+      <stop offset="100%" stop-color="#b95d10" stop-opacity="0.95" />
+    </linearGradient>
+
+    
+    <linearGradient id="windshieldGlassGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#142847" stop-opacity="0.94" />
+      <stop offset="38%" stop-color="#274c7d" stop-opacity="0.88" />
+      <stop offset="72%" stop-color="#102038" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#091324" stop-opacity="0.98" />
+    </linearGradient>
+    <linearGradient id="glassReflectionDiag" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.58" />
+      <stop offset="28%" stop-color="#bae6fd" stop-opacity="0.22" />
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0" />
+      <stop offset="78%" stop-color="#67e8f9" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+
+    
+    <linearGradient id="chromeHorizGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f8fafc" />
+      <stop offset="25%" stop-color="#cbd5e1" />
+      <stop offset="52%" stop-color="#64748b" />
+      <stop offset="78%" stop-color="#e2e8f0" />
+      <stop offset="100%" stop-color="#475569" />
+    </linearGradient>
+    <linearGradient id="rimMetallicGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f1f5f9" />
+      <stop offset="35%" stop-color="#cbd5e1" />
+      <stop offset="70%" stop-color="#64748b" />
+      <stop offset="100%" stop-color="#94a3b8" />
+    </linearGradient>
+    <linearGradient id="tireRubberGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2c333f" />
+      <stop offset="35%" stop-color="#191e27" />
+      <stop offset="75%" stop-color="#0f131a" />
+      <stop offset="100%" stop-color="#080a0e" />
+    </linearGradient>
+
+    
+    <linearGradient id="headlightBeamGrad" x1="0" y1="0.5" x2="1" y2="0.5">
+      <stop offset="0%" stop-color="#e0f7ff" stop-opacity="0.52" />
+      <stop offset="45%" stop-color="#bae6fd" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+    <radialGradient id="headlampCoreGrad" cx="45%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="45%" stop-color="#cffafe" />
+      <stop offset="80%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#0369a1" />
+    </radialGradient>
+
+    
+    <linearGradient id="streakCyanGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0" />
+      <stop offset="45%" stop-color="#38bdf8" stop-opacity="0.65" />
+      <stop offset="85%" stop-color="#e0f2fe" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="streakWhiteGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#cbd5e1" stop-opacity="0" />
+      <stop offset="55%" stop-color="#e2e8f0" stop-opacity="0.55" />
+      <stop offset="90%" stop-color="#ffffff" stop-opacity="0.75" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+
+    
+    <radialGradient id="groundShadowGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#050912" stop-opacity="0.78" />
+      <stop offset="60%" stop-color="#091120" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#091120" stop-opacity="0" />
+    </radialGradient>
+
+    
+    <clipPath id="sceneClip">
+      <rect x="0" y="0" width="1600" height="900" />
+    </clipPath>
+    <clipPath id="roadClip">
+      <rect x="0" y="655" width="1600" height="245" />
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#sceneClip)">
+    
+    <rect x="0" y="0" width="1600" height="635" fill="url(#skyMistGrad)" />
+
+    
+    
+    
+    <g class="mm-bg-far">
+      
+      <g id="far-skyline-tile-1">
+        <rect x="40" y="250" width="95" height="385" rx="3" fill="url(#farBldgLight)" />
+        <rect x="52" y="268" width="14" height="280" fill="#ffffff" opacity="0.22" />
+        <rect x="76" y="268" width="14" height="280" fill="#ffffff" opacity="0.16" />
+        <rect x="100" y="268" width="14" height="280" fill="#ffffff" opacity="0.22" />
+
+        <rect x="155" y="185" width="110" height="450" rx="4" fill="url(#farBldgDark)" />
+        <polygon points="155,185 210,155 265,185" fill="#9bb2ce" opacity="0.55" />
+        <rect x="172" y="205" width="76" height="380" fill="#dbe7f4" opacity="0.22" />
+
+        <rect x="295" y="295" width="88" height="340" rx="2" fill="url(#farBldgLight)" />
+        <rect x="405" y="140" width="125" height="495" rx="4" fill="url(#farBldgDark)" />
+        <rect x="458" y="95" width="18" height="45" fill="#99b1ce" opacity="0.55" />
+        <line x1="467" y1="62" x2="467" y2="95" stroke="#8aa3c2" stroke-width="3" opacity="0.55" />
+
+        <rect x="555" y="230" width="105" height="405" rx="3" fill="url(#farBldgLight)" />
+        <rect x="685" y="195" width="120" height="440" rx="3" fill="url(#farBldgDark)" />
+        <rect x="830" y="275" width="95" height="360" rx="2" fill="url(#farBldgLight)" />
+
+        <rect x="950" y="160" width="130" height="475" rx="4" fill="url(#farBldgDark)" />
+        <rect x="968" y="182" width="94" height="390" fill="#e2edf8" opacity="0.2" />
+
+        <rect x="1105" y="245" width="102" height="390" rx="3" fill="url(#farBldgLight)" />
+        <rect x="1235" y="125" width="115" height="510" rx="4" fill="url(#farBldgDark)" />
+        <polygon points="1235,125 1292,92 1350,125" fill="#95aecb" opacity="0.5" />
+
+        <rect x="1375" y="220" width="95" height="415" rx="3" fill="url(#farBldgLight)" />
+        <rect x="1490" y="265" width="90" height="370" rx="2" fill="url(#farBldgDark)" />
+      </g>
+
+      
+      <g transform="translate(1600, 0)">
+        <rect x="40" y="250" width="95" height="385" rx="3" fill="url(#farBldgLight)" />
+        <rect x="52" y="268" width="14" height="280" fill="#ffffff" opacity="0.22" />
+        <rect x="76" y="268" width="14" height="280" fill="#ffffff" opacity="0.16" />
+        <rect x="100" y="268" width="14" height="280" fill="#ffffff" opacity="0.22" />
+
+        <rect x="155" y="185" width="110" height="450" rx="4" fill="url(#farBldgDark)" />
+        <polygon points="155,185 210,155 265,185" fill="#9bb2ce" opacity="0.55" />
+        <rect x="172" y="205" width="76" height="380" fill="#dbe7f4" opacity="0.22" />
+
+        <rect x="295" y="295" width="88" height="340" rx="2" fill="url(#farBldgLight)" />
+        <rect x="405" y="140" width="125" height="495" rx="4" fill="url(#farBldgDark)" />
+        <rect x="458" y="95" width="18" height="45" fill="#99b1ce" opacity="0.55" />
+        <line x1="467" y1="62" x2="467" y2="95" stroke="#8aa3c2" stroke-width="3" opacity="0.55" />
+
+        <rect x="555" y="230" width="105" height="405" rx="3" fill="url(#farBldgLight)" />
+        <rect x="685" y="195" width="120" height="440" rx="3" fill="url(#farBldgDark)" />
+        <rect x="830" y="275" width="95" height="360" rx="2" fill="url(#farBldgLight)" />
+
+        <rect x="950" y="160" width="130" height="475" rx="4" fill="url(#farBldgDark)" />
+        <rect x="968" y="182" width="94" height="390" fill="#e2edf8" opacity="0.2" />
+
+        <rect x="1105" y="245" width="102" height="390" rx="3" fill="url(#farBldgLight)" />
+        <rect x="1235" y="125" width="115" height="510" rx="4" fill="url(#farBldgDark)" />
+        <polygon points="1235,125 1292,92 1350,125" fill="#95aecb" opacity="0.5" />
+
+        <rect x="1375" y="220" width="95" height="415" rx="3" fill="url(#farBldgLight)" />
+        <rect x="1490" y="265" width="90" height="370" rx="2" fill="url(#farBldgDark)" />
+      </g>
+    </g>
+
+    
+    
+    
+    <g class="mm-bg-mid">
+      
+      <g>
+        
+        <polygon points="90,340 205,315 205,635 90,635" fill="url(#midBldgFront)" />
+        <polygon points="205,315 255,328 255,635 205,635" fill="url(#midBldgSide)" />
+        <line x1="115" y1="336" x2="115" y2="635" stroke="#dce8f5" stroke-width="2" opacity="0.45" />
+        <line x1="145" y1="329" x2="145" y2="635" stroke="#dce8f5" stroke-width="2" opacity="0.45" />
+        <line x1="175" y1="322" x2="175" y2="635" stroke="#dce8f5" stroke-width="2" opacity="0.45" />
+
+        
+        <polygon points="340,395 470,395 470,635 340,635" fill="url(#midBldgFront)" />
+        <polygon points="470,395 510,406 510,635 470,635" fill="url(#midBldgSide)" />
+        <rect x="362" y="420" width="22" height="34" rx="2" fill="#e6f0fa" opacity="0.4" />
+        <rect x="398" y="420" width="22" height="34" rx="2" fill="#e6f0fa" opacity="0.4" />
+        <rect x="434" y="420" width="22" height="34" rx="2" fill="#e6f0fa" opacity="0.4" />
+        <rect x="362" y="472" width="22" height="34" rx="2" fill="#e6f0fa" opacity="0.35" />
+        <rect x="398" y="472" width="22" height="34" rx="2" fill="#e6f0fa" opacity="0.35" />
+        <rect x="434" y="472" width="22" height="34" rx="2" fill="#e6f0fa" opacity="0.35" />
+
+        
+        <polygon points="620,285 755,285 755,635 620,635" fill="url(#midBldgFront)" />
+        <polygon points="755,285 805,298 805,635 755,635" fill="url(#midBldgSide)" />
+        <line x1="654" y1="285" x2="654" y2="635" stroke="#e4eef9" stroke-width="2.5" opacity="0.42" />
+        <line x1="688" y1="285" x2="688" y2="635" stroke="#e4eef9" stroke-width="2.5" opacity="0.42" />
+        <line x1="722" y1="285" x2="722" y2="635" stroke="#e4eef9" stroke-width="2.5" opacity="0.42" />
+
+        
+        <polygon points="920,370 1075,370 1075,635 920,635" fill="url(#midBldgFront)" />
+        <polygon points="1075,370 1125,382 1125,635 1075,635" fill="url(#midBldgSide)" />
+        <rect x="942" y="395" width="110" height="14" rx="2" fill="#dce8f5" opacity="0.38" />
+        <rect x="942" y="425" width="110" height="14" rx="2" fill="#dce8f5" opacity="0.32" />
+
+        
+        <polygon points="1240,310 1375,310 1375,635 1240,635" fill="url(#midBldgFront)" />
+        <polygon points="1375,310 1425,322 1425,635 1375,635" fill="url(#midBldgSide)" />
+        <line x1="1274" y1="310" x2="1274" y2="635" stroke="#e4eef9" stroke-width="2.5" opacity="0.4" />
+        <line x1="1308" y1="310" x2="1308" y2="635" stroke="#e4eef9" stroke-width="2.5" opacity="0.4" />
+        <line x1="1342" y1="310" x2="1342" y2="635" stroke="#e4eef9" stroke-width="2.5" opacity="0.4" />
+      </g>
+
+      
+      <g transform="translate(1600, 0)">
+        <polygon points="90,340 205,315 205,635 90,635" fill="url(#midBldgFront)" />
+        <polygon points="205,315 255,328 255,635 205,635" fill="url(#midBldgSide)" />
+        <line x1="115" y1="336" x2="115" y2="635" stroke="#dce8f5" stroke-width="2" opacity="0.45" />
+        <line x1="145" y1="329" x2="145" y2="635" stroke="#dce8f5" stroke-width="2" opacity="0.45" />
+        <line x1="175" y1="322" x2="175" y2="635" stroke="#dce8f5" stroke-width="2" opacity="0.45" />
+
+        <polygon points="340,395 470,395 470,635 340,635" fill="url(#midBldgFront)" />
+        <polygon points="470,395 510,406 510,635 470,635" fill="url(#midBldgSide)" />
+        <rect x="362" y="420" width="22" height="34" rx="2" fill="#e6f0fa" opacity="0.4" />
+        <rect x="398" y="420" width="22" height="34" rx="2" fill="#e6f0fa" opacity="0.4" />
+        <rect x="434" y="420" width="22" height="34" rx="2" fill="#e6f0fa" opacity="0.4" />
+        <rect x="362" y="472" width="22" height="34" rx="2" fill="#e6f0fa" opacity="0.35" />
+        <rect x="398" y="472" width="22" height="34" rx="2" fill="#e6f0fa" opacity="0.35" />
+        <rect x="434" y="472" width="22" height="34" rx="2" fill="#e6f0fa" opacity="0.35" />
+
+        <polygon points="620,285 755,285 755,635 620,635" fill="url(#midBldgFront)" />
+        <polygon points="755,285 805,298 805,635 755,635" fill="url(#midBldgSide)" />
+        <line x1="654" y1="285" x2="654" y2="635" stroke="#e4eef9" stroke-width="2.5" opacity="0.42" />
+        <line x1="688" y1="285" x2="688" y2="635" stroke="#e4eef9" stroke-width="2.5" opacity="0.42" />
+        <line x1="722" y1="285" x2="722" y2="635" stroke="#e4eef9" stroke-width="2.5" opacity="0.42" />
+
+        <polygon points="920,370 1075,370 1075,635 920,635" fill="url(#midBldgFront)" />
+        <polygon points="1075,370 1125,382 1125,635 1075,635" fill="url(#midBldgSide)" />
+        <rect x="942" y="395" width="110" height="14" rx="2" fill="#dce8f5" opacity="0.38" />
+        <rect x="942" y="425" width="110" height="14" rx="2" fill="#dce8f5" opacity="0.32" />
+
+        <polygon points="1240,310 1375,310 1375,635 1240,635" fill="url(#midBldgFront)" />
+        <polygon points="1375,310 1425,322 1425,635 1375,635" fill="url(#midBldgSide)" />
+        <line x1="1274" y1="310" x2="1274" y2="635" stroke="#e4eef9" stroke-width="2.5" opacity="0.4" />
+        <line x1="1308" y1="310" x2="1308" y2="635" stroke="#e4eef9" stroke-width="2.5" opacity="0.4" />
+        <line x1="1342" y1="310" x2="1342" y2="635" stroke="#e4eef9" stroke-width="2.5" opacity="0.4" />
+      </g>
+    </g>
+
+    
+    
+    
+    <g class="mm-trees">
+      
+      <g>
+        
+        <rect x="116" y="555" width="12" height="82" rx="4" fill="#475569" opacity="0.72" />
+        <circle cx="122" cy="532" r="38" fill="url(#treeCanopyGrad)" />
+        <circle cx="102" cy="544" r="28" fill="url(#treeCanopyGrad)" />
+        <circle cx="143" cy="542" r="30" fill="url(#treeCanopyGrad)" />
+        <circle cx="114" cy="518" r="20" fill="url(#treeHighlightGrad)" />
+
+        
+        <path d="M275,636 L275,468 Q275,452 292,452 L316,452" fill="none" stroke="#64748b" stroke-width="5" stroke-linecap="round" opacity="0.68" />
+        <rect x="312" y="449" width="22" height="7" rx="3" fill="#94a3b8" opacity="0.75" />
+
+        
+        <rect x="524" y="562" width="12" height="75" rx="4" fill="#475569" opacity="0.72" />
+        <circle cx="530" cy="540" r="35" fill="url(#treeCanopyGrad)" />
+        <circle cx="512" cy="550" r="25" fill="url(#treeCanopyGrad)" />
+        <circle cx="550" cy="548" r="27" fill="url(#treeCanopyGrad)" />
+
+        
+        <rect x="844" y="552" width="13" height="85" rx="4" fill="#475569" opacity="0.72" />
+        <circle cx="850" cy="528" r="40" fill="url(#treeCanopyGrad)" />
+        <circle cx="828" cy="542" r="29" fill="url(#treeCanopyGrad)" />
+        <circle cx="872" cy="540" r="31" fill="url(#treeCanopyGrad)" />
+        <circle cx="842" cy="512" r="22" fill="url(#treeHighlightGrad)" />
+
+        
+        <path d="M1065,636 L1065,468 Q1065,452 1082,452 L1106,452" fill="none" stroke="#64748b" stroke-width="5" stroke-linecap="round" opacity="0.68" />
+        <rect x="1102" y="449" width="22" height="7" rx="3" fill="#94a3b8" opacity="0.75" />
+
+        
+        <rect x="1394" y="558" width="12" height="79" rx="4" fill="#475569" opacity="0.72" />
+        <circle cx="1400" cy="535" r="37" fill="url(#treeCanopyGrad)" />
+        <circle cx="1380" cy="547" r="27" fill="url(#treeCanopyGrad)" />
+        <circle cx="1421" cy="545" r="29" fill="url(#treeCanopyGrad)" />
+      </g>
+
+      
+      <g transform="translate(1600, 0)">
+        <rect x="116" y="555" width="12" height="82" rx="4" fill="#475569" opacity="0.72" />
+        <circle cx="122" cy="532" r="38" fill="url(#treeCanopyGrad)" />
+        <circle cx="102" cy="544" r="28" fill="url(#treeCanopyGrad)" />
+        <circle cx="143" cy="542" r="30" fill="url(#treeCanopyGrad)" />
+        <circle cx="114" cy="518" r="20" fill="url(#treeHighlightGrad)" />
+
+        <path d="M275,636 L275,468 Q275,452 292,452 L316,452" fill="none" stroke="#64748b" stroke-width="5" stroke-linecap="round" opacity="0.68" />
+        <rect x="312" y="449" width="22" height="7" rx="3" fill="#94a3b8" opacity="0.75" />
+
+        <rect x="524" y="562" width="12" height="75" rx="4" fill="#475569" opacity="0.72" />
+        <circle cx="530" cy="540" r="35" fill="url(#treeCanopyGrad)" />
+        <circle cx="512" cy="550" r="25" fill="url(#treeCanopyGrad)" />
+        <circle cx="550" cy="548" r="27" fill="url(#treeCanopyGrad)" />
+
+        <rect x="844" y="552" width="13" height="85" rx="4" fill="#475569" opacity="0.72" />
+        <circle cx="850" cy="528" r="40" fill="url(#treeCanopyGrad)" />
+        <circle cx="828" cy="542" r="29" fill="url(#treeCanopyGrad)" />
+        <circle cx="872" cy="540" r="31" fill="url(#treeCanopyGrad)" />
+        <circle cx="842" cy="512" r="22" fill="url(#treeHighlightGrad)" />
+
+        <path d="M1065,636 L1065,468 Q1065,452 1082,452 L1106,452" fill="none" stroke="#64748b" stroke-width="5" stroke-linecap="round" opacity="0.68" />
+        <rect x="1102" y="449" width="22" height="7" rx="3" fill="#94a3b8" opacity="0.75" />
+
+        <rect x="1394" y="558" width="12" height="79" rx="4" fill="#475569" opacity="0.72" />
+        <circle cx="1400" cy="535" r="37" fill="url(#treeCanopyGrad)" />
+        <circle cx="1380" cy="547" r="27" fill="url(#treeCanopyGrad)" />
+        <circle cx="1421" cy="545" r="29" fill="url(#treeCanopyGrad)" />
+      </g>
+    </g>
+
+    
+    
+    
+    <g clip-path="url(#roadClip)">
+      
+      <rect x="0" y="635" width="1600" height="12" fill="url(#curbTopGrad)" />
+      <rect x="0" y="647" width="1600" height="10" fill="url(#curbFaceGrad)" />
+      <line x1="0" y1="635" x2="1600" y2="635" stroke="#e2e8f0" stroke-width="1.5" opacity="0.8" />
+
+      
+      <rect x="0" y="657" width="1600" height="243" fill="url(#roadSurfaceGrad)" />
+
+      
+      <line x1="0" y1="666" x2="1600" y2="666" stroke="#94a3b8" stroke-width="3" opacity="0.55" />
+
+      
+      <g class="mm-road-dashes">
+        
+        <polygon points="40,746 210,746 220,758 30,758" fill="#e2e8f0" opacity="0.82" />
+        <polygon points="30,758 220,758 220,762 30,762" fill="#64748b" opacity="0.45" />
+        
+        <polygon points="440,746 610,746 620,758 430,758" fill="#e2e8f0" opacity="0.82" />
+        <polygon points="430,758 620,758 620,762 430,762" fill="#64748b" opacity="0.45" />
+        
+        <polygon points="840,746 1010,746 1020,758 830,758" fill="#e2e8f0" opacity="0.82" />
+        <polygon points="830,758 1020,758 1020,762 830,762" fill="#64748b" opacity="0.45" />
+        
+        <polygon points="1240,746 1410,746 1420,758 1230,758" fill="#e2e8f0" opacity="0.82" />
+        <polygon points="1230,758 1420,758 1420,762 1230,762" fill="#64748b" opacity="0.45" />
+        
+        <polygon points="1640,746 1810,746 1820,758 1630,758" fill="#e2e8f0" opacity="0.82" />
+        <polygon points="1630,758 1820,758 1820,762 1630,762" fill="#64748b" opacity="0.45" />
+      </g>
+
+      
+      <g class="mm-road-grain">
+        <line x1="60" y1="695" x2="145" y2="695" stroke="#475569" stroke-width="2" stroke-linecap="round" opacity="0.35" />
+        <line x1="250" y1="718" x2="355" y2="718" stroke="#475569" stroke-width="2" stroke-linecap="round" opacity="0.3" />
+        <line x1="510" y1="688" x2="620" y2="688" stroke="#475569" stroke-width="2" stroke-linecap="round" opacity="0.35" />
+        <line x1="740" y1="795" x2="865" y2="795" stroke="#334155" stroke-width="2.5" stroke-linecap="round" opacity="0.4" />
+        <line x1="990" y1="825" x2="1120" y2="825" stroke="#334155" stroke-width="2.5" stroke-linecap="round" opacity="0.35" />
+        <line x1="1280" y1="705" x2="1395" y2="705" stroke="#475569" stroke-width="2" stroke-linecap="round" opacity="0.3" />
+        <line x1="1520" y1="810" x2="1645" y2="810" stroke="#334155" stroke-width="2.5" stroke-linecap="round" opacity="0.38" />
+        <line x1="1740" y1="722" x2="1855" y2="722" stroke="#475569" stroke-width="2" stroke-linecap="round" opacity="0.3" />
+      </g>
+
+      
+      <rect x="0" y="886" width="1600" height="14" fill="#0b0f17" />
+    </g>
+
+    
+    
+    
+    <g class="mm-truck-drive">
+      
+      <g class="mm-headlight-beam">
+        <polygon points="1248,546 1595,585 1595,698 1248,602" fill="url(#headlightBeamGrad)" />
+        <polygon points="1245,578 1595,635 1595,715 1245,612" fill="url(#headlightBeamGrad)" opacity="0.65" />
+      </g>
+
+      
+      <g id="truck-shadows">
+        <ellipse cx="775" cy="686" rx="545" ry="26" fill="url(#groundShadowGrad)" />
+        <ellipse class="mm-wheel-shadow" cx="442" cy="684" rx="88" ry="13" fill="#04070e" opacity="0.72" />
+        <ellipse class="mm-wheel-shadow" cx="622" cy="684" rx="88" ry="13" fill="#04070e" opacity="0.72" />
+        <ellipse class="mm-wheel-shadow" cx="1112" cy="684" rx="90" ry="13" fill="#04070e" opacity="0.75" />
+      </g>
+
+      
+      <g id="motion-streaks">
+        <g class="mm-streak-1">
+          <path d="M180,295 Q360,292 540,295" fill="none" stroke="url(#streakCyanGrad)" stroke-width="3" stroke-linecap="round" />
+          <path d="M120,445 Q310,443 510,445" fill="none" stroke="url(#streakWhiteGrad)" stroke-width="2.5" stroke-linecap="round" />
+          <path d="M210,642 Q420,640 620,642" fill="none" stroke="url(#streakCyanGrad)" stroke-width="2.5" stroke-linecap="round" />
+        </g>
+        <g class="mm-streak-2">
+          <path d="M250,355 Q460,352 680,355" fill="none" stroke="url(#streakWhiteGrad)" stroke-width="2" stroke-linecap="round" />
+          <path d="M160,518 Q390,516 610,518" fill="none" stroke="url(#streakCyanGrad)" stroke-width="2.5" stroke-linecap="round" />
+          <path d="M280,664 Q510,662 740,664" fill="none" stroke="url(#streakWhiteGrad)" stroke-width="2" stroke-linecap="round" />
+        </g>
+        <g class="mm-streak-3">
+          <path d="M140,395 Q330,393 520,395" fill="none" stroke="url(#streakCyanGrad)" stroke-width="2" stroke-linecap="round" />
+          <path d="M220,582 Q430,580 640,582" fill="none" stroke="url(#streakWhiteGrad)" stroke-width="2.5" stroke-linecap="round" />
+        </g>
+      </g>
+
+      
+      
+      
+      <g class="mm-chassis-bounce">
+        
+        <rect x="242" y="576" width="995" height="24" rx="4" fill="url(#navyMetalGrad)" stroke="#050b17" stroke-width="2" />
+        <rect x="242" y="576" width="995" height="4" fill="#e69a36" opacity="0.35" />
+
+        
+        <rect x="745" y="596" width="145" height="36" rx="14" fill="url(#chromeHorizGrad)" stroke="#334155" stroke-width="2" />
+        <line x1="775" y1="597" x2="775" y2="631" stroke="#475569" stroke-width="3" />
+        <line x1="860" y1="597" x2="860" y2="631" stroke="#475569" stroke-width="3" />
+
+        <rect x="520" y="598" width="96" height="30" rx="5" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+        <rect x="912" y="598" width="76" height="28" rx="4" fill="#0f172a" stroke="#334155" stroke-width="1.5" />
+
+        
+        <path d="M725,600 L995,600 L995,634 L735,634 Q725,634 725,624 Z" fill="url(#navyMetalGrad)" stroke="#1e3a8a" stroke-width="1.5" />
+        <polygon points="736,614 988,614 988,620 736,620" fill="url(#cyanAccentGrad)" opacity="0.88" />
+
+        
+        <rect x="218" y="566" width="26" height="42" rx="4" fill="url(#navyMetalGrad)" stroke="#0f172a" stroke-width="2" />
+        <rect x="222" y="608" width="22" height="42" rx="3" fill="#0b111e" stroke="#1e293b" stroke-width="1.5" />
+        <rect x="405" y="615" width="26" height="44" rx="3" fill="#0b111e" />
+        <rect x="585" y="615" width="26" height="44" rx="3" fill="#0b111e" />
+
+        
+        <polygon points="246,232 276,216 992,216 968,232" fill="url(#cargoRoofGrad)" stroke="#cbd5e1" stroke-width="1.5" />
+        
+        <polygon points="968,232 992,216 992,554 968,572" fill="url(#cargoFrontFaceGrad)" stroke="#b8c6d8" stroke-width="1.5" />
+
+        
+        <rect x="234" y="232" width="734" height="340" rx="10" fill="url(#cargoMainWhite)" stroke="#cbd5e1" stroke-width="2" />
+
+        
+        <line x1="234" y1="248" x2="968" y2="248" stroke="#e2e8f0" stroke-width="2" />
+        <line x1="234" y1="556" x2="968" y2="556" stroke="#cbd5e1" stroke-width="2" />
+        <line x1="418" y1="232" x2="418" y2="572" stroke="#e2e8f0" stroke-width="1.5" opacity="0.7" />
+        <line x1="602" y1="232" x2="602" y2="572" stroke="#e2e8f0" stroke-width="1.5" opacity="0.7" />
+        <line x1="786" y1="232" x2="786" y2="572" stroke="#e2e8f0" stroke-width="1.5" opacity="0.7" />
+
+        
+        <path d="M234,242 Q234,232 244,232 L958,232 Q968,232 968,242 L968,254 L234,254 Z" fill="url(#navyMetalGrad)" />
+        <rect x="234" y="254" width="734" height="5" fill="url(#cyanAccentGrad)" />
+
+        
+        <path d="M234,478 Q490,462 720,496 Q865,518 968,488 L968,572 L244,572 Q234,572 234,562 Z" fill="url(#navyMetalGrad)" />
+        <path d="M234,464 Q505,446 735,482 Q872,502 968,472 L968,488 Q865,518 720,496 Q490,462 234,478 Z" fill="url(#royalBlueGrad)" />
+        <path d="M234,455 Q515,436 745,472 Q878,492 968,463 L968,472 Q872,502 735,482 Q505,446 234,464 Z" fill="url(#cyanAccentGrad)" />
+
+        
+        <g id="routeflow-branding" transform="translate(328, 304)">
+          
+          <g transform="translate(0, 8)">
+            <rect x="0" y="0" width="76" height="76" rx="18" fill="url(#navyMetalGrad)" stroke="url(#cyanAccentGrad)" stroke-width="2.5" />
+            <polygon points="18,18 42,38 18,58 28,58 52,38 28,18" fill="url(#cyanAccentGrad)" />
+            <polygon points="38,24 56,38 38,52 45,52 63,38 45,24" fill="#ffffff" opacity="0.92" />
+          </g>
+
+          
+          <text x="96" y="64" class="mm-brand-title" font-size="68" fill="url(#navyMetalGrad)">ROUTE<tspan fill="url(#royalBlueGrad)">FLOW</tspan></text>
+
+          
+          <rect x="98" y="77" width="214" height="4" rx="2" fill="url(#cyanAccentGrad)" />
+          <text x="324" y="84" class="mm-brand-sub" font-size="14" fill="#334155">FREIGHT &amp; LOGISTICS</text>
+        </g>
+
+        
+        <rect x="234" y="566" width="734" height="12" fill="url(#cargoUnderShadow)" />
+      </g>
+
+      
+      
+      
+      <g class="mm-cab-tilt">
+        
+        <path d="M976,272 Q1035,266 1118,302 Q1152,318 1168,348 L1132,354 Q1092,318 976,304 Z" fill="url(#cabRoofAeroGrad)" stroke="#0f296b" stroke-width="2" />
+        <path d="M982,277 Q1035,272 1114,306" fill="none" stroke="#93c5fd" stroke-width="2.5" stroke-linecap="round" opacity="0.65" />
+
+        
+        <path d="M974,304 L1135,342 Q1178,354 1206,392 L1238,452 Q1252,482 1252,526 L1252,576 L974,576 Z" fill="url(#royalCabSideGrad)" stroke="#0a1c4d" stroke-width="2" />
+
+        
+        <path d="M974,502 L1252,502 L1252,576 L974,576 Z" fill="url(#navyMetalGrad)" />
+        <rect x="974" y="497" width="278" height="5" fill="url(#cyanAccentGrad)" />
+
+        
+        <path d="M998,324 L1116,352 L1116,564 L998,564 Z" fill="none" stroke="#091942" stroke-width="2.5" opacity="0.7" />
+        <path d="M1000,326 L1114,354 L1114,562 L1000,562 Z" fill="none" stroke="#60a5fa" stroke-width="1" opacity="0.35" />
+
+        
+        <rect x="1022" y="528" width="74" height="32" rx="4" fill="#060d1c" stroke="#334155" stroke-width="1.5" />
+        <line x1="1028" y1="536" x2="1090" y2="536" stroke="#64748b" stroke-width="2" />
+        <line x1="1028" y1="544" x2="1090" y2="544" stroke="#64748b" stroke-width="2" />
+        <line x1="1028" y1="552" x2="1090" y2="552" stroke="#64748b" stroke-width="2" />
+
+        
+        <rect x="1084" y="458" width="22" height="7" rx="3" fill="url(#chromeHorizGrad)" stroke="#1e293b" stroke-width="1" />
+
+        
+        <path d="M1014,344 L1106,366 L1106,436 L1014,436 Z" fill="url(#windshieldGlassGrad)" stroke="#09152b" stroke-width="2.5" />
+        <path d="M1018,348 L1068,360 L1038,434 L1018,434 Z" fill="url(#glassReflectionDiag)" />
+
+        
+        <path d="M1124,354 Q1168,366 1196,404 L1214,442 L1128,442 Z" fill="url(#windshieldGlassGrad)" stroke="#09152b" stroke-width="2.5" />
+        <polygon points="1132,360 1164,370 1144,438 1132,438" fill="url(#glassReflectionDiag)" />
+
+        
+        <line x1="1134" y1="436" x2="1166" y2="374" stroke="#0f172a" stroke-width="3" stroke-linecap="round" />
+
+        
+        <rect x="1214" y="454" width="32" height="74" rx="6" fill="#081021" stroke="url(#chromeHorizGrad)" stroke-width="2" />
+        <line x1="1218" y1="466" x2="1242" y2="466" stroke="url(#chromeHorizGrad)" stroke-width="3" />
+        <line x1="1218" y1="478" x2="1242" y2="478" stroke="url(#chromeHorizGrad)" stroke-width="3" />
+        <line x1="1218" y1="490" x2="1242" y2="490" stroke="url(#chromeHorizGrad)" stroke-width="3" />
+        <line x1="1218" y1="502" x2="1242" y2="502" stroke="url(#chromeHorizGrad)" stroke-width="3" />
+        <line x1="1218" y1="514" x2="1242" y2="514" stroke="url(#cyanAccentGrad)" stroke-width="3.5" />
+
+        
+        <g id="headlight-unit" transform="translate(1222, 534)">
+          <rect x="0" y="0" width="28" height="44" rx="7" fill="#070d19" stroke="url(#chromeHorizGrad)" stroke-width="2" />
+          <rect x="4" y="4" width="20" height="5" rx="2.5" fill="#22d3ee" />
+          <circle cx="15" cy="24" r="9.5" fill="url(#headlampCoreGrad)" />
+          <circle cx="13" cy="22" r="3.5" fill="#ffffff" />
+          <rect x="5" y="36" width="18" height="4" rx="2" fill="#f59e0b" opacity="0.85" />
+        </g>
+
+        
+        <path d="M1196,574 L1258,574 Q1266,574 1266,584 L1266,602 Q1266,610 1256,610 L1196,610 Z" fill="url(#chromeHorizGrad)" stroke="#334155" stroke-width="2" />
+        <rect x="1208" y="586" width="44" height="10" rx="3" fill="#0f172a" />
+
+        
+        <g id="side-mirror">
+          
+          <line x1="1126" y1="364" x2="1156" y2="352" stroke="#1e293b" stroke-width="4" stroke-linecap="round" />
+          <line x1="1126" y1="422" x2="1156" y2="424" stroke="#1e293b" stroke-width="4" stroke-linecap="round" />
+          
+          <rect x="1146" y="344" width="22" height="86" rx="8" fill="url(#navyMetalGrad)" stroke="url(#chromeHorizGrad)" stroke-width="1.8" />
+          
+          <rect x="1150" y="352" width="6" height="70" rx="3" fill="#7dd3fc" opacity="0.7" />
+          
+          <rect x="1148" y="435" width="18" height="24" rx="6" fill="url(#navyMetalGrad)" stroke="#94a3b8" stroke-width="1.5" />
+        </g>
+
+        
+        <path d="M1016,576 A96,96 0 0,1 1208,576 L1192,576 A80,80 0 0,0 1032,576 Z" fill="#091326" stroke="#1e3a8a" stroke-width="2" />
+      </g>
+
+      
+      
+      
+
+      
+      <g transform="translate(442, 604)">
+        <circle cx="0" cy="0" r="78" fill="url(#tireRubberGrad)" stroke="#05070c" stroke-width="2.5" />
+        <circle cx="0" cy="0" r="65" fill="none" stroke="#2d3748" stroke-width="1.5" opacity="0.55" />
+        <g class="mm-tire-rear1">
+          <g class="mm-wheel-spin">
+            
+            <line x1="0" y1="-77" x2="0" y2="-66" stroke="#475569" stroke-width="3" />
+            <line x1="0" y1="66" x2="0" y2="77" stroke="#475569" stroke-width="3" />
+            <line x1="-77" y1="0" x2="-66" y2="0" stroke="#475569" stroke-width="3" />
+            <line x1="66" y1="0" x2="77" y2="0" stroke="#475569" stroke-width="3" />
+            <line x1="-54" y1="-54" x2="-46" y2="-46" stroke="#475569" stroke-width="3" />
+            <line x1="46" y1="46" x2="54" y2="54" stroke="#475569" stroke-width="3" />
+            <line x1="54" y1="-54" x2="46" y2="-46" stroke="#475569" stroke-width="3" />
+            <line x1="-46" y1="46" x2="-54" y2="54" stroke="#475569" stroke-width="3" />
+
+            
+            <circle cx="0" cy="0" r="46" fill="url(#rimMetallicGrad)" stroke="#334155" stroke-width="2.5" />
+            <circle cx="0" cy="0" r="38" fill="#1e293b" />
+
+            
+            <circle cx="0" cy="-24" r="7.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.5" />
+            <circle cx="0" cy="24" r="7.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.5" />
+            <circle cx="-24" cy="0" r="7.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.5" />
+            <circle cx="24" cy="0" r="7.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.5" />
+            <circle cx="-17" cy="-17" r="7.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.5" />
+            <circle cx="17" cy="17" r="7.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.5" />
+            <circle cx="17" cy="-17" r="7.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.5" />
+            <circle cx="-17" cy="17" r="7.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.5" />
+
+            
+            <circle cx="0" cy="0" r="14" fill="url(#navyMetalGrad)" stroke="#e2e8f0" stroke-width="2" />
+            <circle cx="0" cy="0" r="5" fill="#22d3ee" />
+          </g>
+        </g>
+      </g>
+
+      
+      <g transform="translate(622, 604)">
+        <circle cx="0" cy="0" r="78" fill="url(#tireRubberGrad)" stroke="#05070c" stroke-width="2.5" />
+        <circle cx="0" cy="0" r="65" fill="none" stroke="#2d3748" stroke-width="1.5" opacity="0.55" />
+        <g class="mm-tire-rear2">
+          <g class="mm-wheel-spin">
+            <line x1="0" y1="-77" x2="0" y2="-66" stroke="#475569" stroke-width="3" />
+            <line x1="0" y1="66" x2="0" y2="77" stroke="#475569" stroke-width="3" />
+            <line x1="-77" y1="0" x2="-66" y2="0" stroke="#475569" stroke-width="3" />
+            <line x1="66" y1="0" x2="77" y2="0" stroke="#475569" stroke-width="3" />
+            <line x1="-54" y1="-54" x2="-46" y2="-46" stroke="#475569" stroke-width="3" />
+            <line x1="46" y1="46" x2="54" y2="54" stroke="#475569" stroke-width="3" />
+            <line x1="54" y1="-54" x2="46" y2="-46" stroke="#475569" stroke-width="3" />
+            <line x1="-46" y1="46" x2="-54" y2="54" stroke="#475569" stroke-width="3" />
+
+            <circle cx="0" cy="0" r="46" fill="url(#rimMetallicGrad)" stroke="#334155" stroke-width="2.5" />
+            <circle cx="0" cy="0" r="38" fill="#1e293b" />
+
+            <circle cx="0" cy="-24" r="7.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.5" />
+            <circle cx="0" cy="24" r="7.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.5" />
+            <circle cx="-24" cy="0" r="7.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.5" />
+            <circle cx="24" cy="0" r="7.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.5" />
+            <circle cx="-17" cy="-17" r="7.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.5" />
+            <circle cx="17" cy="17" r="7.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.5" />
+            <circle cx="17" cy="-17" r="7.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.5" />
+            <circle cx="-17" cy="17" r="7.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.5" />
+
+            <circle cx="0" cy="0" r="14" fill="url(#navyMetalGrad)" stroke="#e2e8f0" stroke-width="2" />
+            <circle cx="0" cy="0" r="5" fill="#22d3ee" />
+          </g>
+        </g>
+      </g>
+
+      
+      <g transform="translate(1112, 604)">
+        <circle cx="0" cy="0" r="78" fill="url(#tireRubberGrad)" stroke="#05070c" stroke-width="2.5" />
+        <circle cx="0" cy="0" r="65" fill="none" stroke="#2d3748" stroke-width="1.5" opacity="0.55" />
+        <g class="mm-tire-front">
+          <g class="mm-wheel-spin">
+            <line x1="0" y1="-77" x2="0" y2="-66" stroke="#475569" stroke-width="3" />
+            <line x1="0" y1="66" x2="0" y2="77" stroke="#475569" stroke-width="3" />
+            <line x1="-77" y1="0" x2="-66" y2="0" stroke="#475569" stroke-width="3" />
+            <line x1="66" y1="0" x2="77" y2="0" stroke="#475569" stroke-width="3" />
+            <line x1="-54" y1="-54" x2="-46" y2="-46" stroke="#475569" stroke-width="3" />
+            <line x1="46" y1="46" x2="54" y2="54" stroke="#475569" stroke-width="3" />
+            <line x1="54" y1="-54" x2="46" y2="-46" stroke="#475569" stroke-width="3" />
+            <line x1="-46" y1="46" x2="-54" y2="54" stroke="#475569" stroke-width="3" />
+
+            <circle cx="0" cy="0" r="46" fill="url(#rimMetallicGrad)" stroke="#334155" stroke-width="2.5" />
+            <circle cx="0" cy="0" r="38" fill="#1e293b" />
+
+            <circle cx="0" cy="-24" r="7.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.5" />
+            <circle cx="0" cy="24" r="7.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.5" />
+            <circle cx="-24" cy="0" r="7.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.5" />
+            <circle cx="24" cy="0" r="7.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.5" />
+            <circle cx="-17" cy="-17" r="7.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.5" />
+            <circle cx="17" cy="17" r="7.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.5" />
+            <circle cx="17" cy="-17" r="7.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.5" />
+            <circle cx="-17" cy="17" r="7.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.5" />
+
+            <circle cx="0" cy="0" r="14" fill="url(#navyMetalGrad)" stroke="#e2e8f0" stroke-width="2" />
+            <circle cx="0" cy="0" r="5" fill="#22d3ee" />
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>
