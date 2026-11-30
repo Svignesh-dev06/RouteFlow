@@ -4,6 +4,7 @@ const Customer = require('../models/Customer');
 const Provider = require('../models/Provider');
 const PlatformSettings = require('../models/PlatformSettings');
 const { notifyAdmins, logActivity } = require('../utils/platformHelpers');
+const { sendWelcomeEmail } = require('../utils/emailService');
 
 const generateToken = (id) =>
   jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
@@ -164,6 +165,14 @@ const register = async (req, res, next) => {
     }
 
     const token = generateToken(user._id);
+
+    // Send welcome email (non-blocking)
+    sendWelcomeEmail({
+      to: user.email,
+      name: user.name,
+      role,
+    }).catch(() => {});
+
     res.status(201).json({
       success: true,
       message:

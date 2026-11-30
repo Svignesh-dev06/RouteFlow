@@ -7,6 +7,7 @@ const Route = require('../models/Route');
 const Customer = require('../models/Customer');
 const User = require('../models/User');
 const { createNotification, logActivity } = require('../utils/platformHelpers');
+const { sendShipmentAcceptedEmail, sendShipmentDeliveredEmail } = require('../utils/emailService');
 
 const isValidId = (id) => mongoose.Types.ObjectId.isValid(id);
 
@@ -223,6 +224,34 @@ const acceptShipmentRequest = async (req, res, next) => {
         type: 'success',
         link: `/customer/shipments/${shipment._id}`,
       });
+
+      // Send email notification
+      const User = require('../models/User');
+      const user = await User.findById(recipientUserId);
+      if (user) {
+        await sendShipmentAcceptedEmail({
+          customerEmail: user.email,
+          customerName: user.name,
+          providerName: req.provider.companyName,
+          trackingId: shipment.trackingId,
+        }).catch(() => {});
+      }
+
+      // Emit real-time socket event
+      const io = req.app.get('io');
+      if (io) {
+        io.to(`user-${recipientUserId}`).emit('shipment-accepted', {
+          shipmentId: shipment._id,
+          trackingId: shipment.trackingId,
+          providerName: req.provider.companyName,
+          message: `${req.provider.companyName} accepted your shipment`,
+        });
+        io.to(`shipment-${shipment._id}`).emit('shipment-status-changed', {
+          shipmentId: shipment._id,
+          status: 'accepted',
+          message: 'Shipment accepted by provider',
+        });
+      }
     }
 
     await logActivity({
@@ -408,6 +437,48 @@ const updateProviderShipment = async (req, res, next) => {
           message: `Shipment ${shipment.trackingId} is now "${shipment.status.replace(/_/g, ' ')}".`,
           type: shipment.status === 'delivered' ? 'success' : 'info',
           link: `/customer/shipments/${shipment._id}`,
+        });
+
+        // Send email when delivered
+        if (shipment.status === 'delivered') {
+          const User = require('../models/User');
+          const user = await User.findById(recipientUserId);
+          if (user) {
+            await sendShipmentDeliveredEmail({
+              customerEmail: user.email,
+              customerName: user.name,
+              trackingId: shipment.trackingId,
+              deliveredDate: shipment.deliveredDate ? shipment.deliveredDate.toDateString() : 'today',
+            }).catch(() => {});
+          }
+        }
+
+        // Emit real-time socket event for status change
+        const io = req.app.get('io');
+        if (io) {
+          io.to(`user-${recipientUserId}`).emit('shipment-status-changed', {
+            shipmentId: shipment._id,
+            trackingId: shipment.trackingId,
+            status: shipment.status,
+            message: `Shipment ${shipment.trackingId} is now "${shipment.status.replace(/_/g, ' ')}".`,
+          });
+          io.to(`shipment-${shipment._id}`).emit('shipment-status-changed', {
+            shipmentId: shipment._id,
+            status: shipment.status,
+            message: `Shipment status updated to ${shipment.status}`,
+          });
+        }
+      }
+    }
+
+    // Emit real-time location update if location changed
+    if (currentLocation !== undefined) {
+      const io = req.app.get('io');
+      if (io) {
+        io.to(`shipment-${shipment._id}`).emit('location-updated', {
+          shipmentId: shipment._id,
+          currentLocation: shipment.currentLocation,
+          timestamp: new Date(),
         });
       }
     }

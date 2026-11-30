@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useCallback } from 'react';
 import { getAdminShipments } from '../services/adminService';
 import { getMyShipments } from '../services/customerPortalService';
 import { getProviderShipments } from '../services/providerPortalService';
+import { initSocket, joinShipmentRoom, updateLocation, getSocket, disconnectSocket } from '../services/socketService';
 import { useAuth } from '../context/useAuth';
 import errorMessage from '../services/errorMessage';
 import Loader from '../components/common/Loader';
@@ -24,11 +25,12 @@ export default function LiveTracking() {
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [liveUpdates, setLiveUpdates] = useState({});
   const request = SHIPMENT_REQUESTS[user?.role];
 
-  useEffect(() => {
+  const loadShipments = useCallback(() => {
     let active = true;
-    if (!request) return () => { active = false; };
+    if (!request) return;
     request()
       .then(({ data }) => {
         if (active) setShipments(data.data || []);
@@ -39,9 +41,70 @@ export default function LiveTracking() {
       .finally(() => {
         if (active) setLoading(false);
       });
-
     return () => { active = false; };
   }, [request]);
+
+  useEffect(() => {
+    const cleanup = loadShipments();
+    return cleanup;
+  }, [loadShipments]);
+
+  // Socket.io real-time connection
+  useEffect(() => {
+    if (!user?._id) return;
+
+    const socket = initSocket(user._id);
+
+    // Listen for shipment status changes
+    socket.on('shipment-status-changed', (data) => {
+      setLiveUpdates((prev) => ({
+        ...prev,
+        [data.shipmentId]: { ...prev[data.shipmentId], status: data.status, message: data.message, time: new Date() },
+      }));
+      // Refresh shipment list to reflect status change
+      loadShipments();
+    });
+
+    // Listen for location updates
+    socket.on('location-updated', (data) => {
+      setLiveUpdates((prev) => ({
+        ...prev,
+        [data.shipmentId]: { ...prev[data.shipmentId], currentLocation: data.currentLocation, time: new Date() },
+      }));
+      // Update shipment in list
+      setShipments((prev) => prev.map((s) => {
+        if (s._id === data.shipmentId) {
+          return { ...s, currentLocation: data.currentLocation };
+        }
+        return s;
+      }));
+    });
+
+    return () => {
+      socket.off('shipment-status-changed');
+      socket.off('location-updated');
+      // Don't disconnect on cleanup - socket persists across page navigation
+    };
+  }, [user?._id, loadShipments]);
+
+  const joinShipment = useCallback((shipmentId) => {
+    const socket = getSocket();
+    if (socket) joinShipmentRoom(socket, shipmentId);
+  }, []);
+
+  const handleLocationUpdate = useCallback((shipmentId, location) => {
+    const socket = getSocket();
+    if (socket) {
+      updateLocation(socket, { shipmentId, latitude: 0, longitude: 0, currentLocation: location });
+    }
+  }, []);
+
+  // Join socket room when a shipment is selected
+  useEffect(() => {
+    if (selectedId) {
+      joinShipment(selectedId);
+    }
+  }, [selectedId, joinShipment]);
 
   const activeShipments = useMemo(
     () => shipments.filter((shipment) => !TERMINAL_STATUSES.includes(shipment.status)),
@@ -131,6 +194,9 @@ export default function LiveTracking() {
                   <span className="small text-muted text-truncate">
                     <i className="bi bi-geo-alt me-1" />
                     {shipment.currentLocation || 'No location update reported'}
+                    {liveUpdates[shipment._id] && (
+                      <span className="badge bg-success text-white ms-1" style={{ fontSize: '0.6rem' }}>Live</span>
+                    )}
                   </span>
                 </button>
               ))}
@@ -164,7 +230,14 @@ export default function LiveTracking() {
                 />
                 <div className="tracking-update-note mt-3">
                   <i className="bi bi-info-circle me-2" />
-                  Location is shown exactly as reported by the shipment record. GPS coordinates are not available here.
+                  {liveUpdates[selectedShipment._id] ? (
+                    <>
+                      <span className="badge bg-success text-white me-2" style={{ fontSize: '0.65rem' }}>Live Update</span>
+                      Last update: {new Date(liveUpdates[selectedShipment._id].time).toLocaleTimeString()}
+                    </>
+                  ) : (
+                    'Location is shown exactly as reported by the shipment record. GPS coordinates are not available here.'
+                  )}
                 </div>
               </section>
 

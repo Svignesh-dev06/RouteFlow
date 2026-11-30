@@ -1,9 +1,12 @@
 const path = require('path');
+const http = require('http');
+const { Server } = require('socket.io');
 
 require('dotenv').config({ path: path.resolve(__dirname, '.env') });
 
 const express = require('express');
 const cors = require('cors');
+const { apiLimiter, authLimiter } = require('./middleware/rateLimiter');
 
 const connectDB = require('./config/db');
 const errorHandler = require('./middleware/errorHandler');
@@ -13,14 +16,63 @@ const customerPortalRoutes = require('./routes/customerPortalRoutes');
 const providerPortalRoutes = require('./routes/providerPortalRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
-const customerRoutes = require('./routes/customerRoutes');
 const driverRoutes = require('./routes/driverRoutes');
 const vehicleRoutes = require('./routes/vehicleRoutes');
 const routeRoutes = require('./routes/routeRoutes');
-const shipmentRoutes = require('./routes/shipmentRoutes');
-const dashboardRoutes = require('./routes/dashboardRoutes');
+const deliveryProofRoutes = require('./routes/deliveryProofRoutes');
+const autoAssignRoutes = require('./routes/autoAssignRoutes');
+const exportRoutes = require('./routes/exportRoutes');
 
 const app = express();
+const server = http.createServer(app);
+const io = new Server(server, {
+  cors: {
+    origin: (process.env.CORS_ORIGIN || 'http://localhost:5173').split(',').map((o) => o.trim()),
+    methods: ['GET', 'POST'],
+  },
+});
+
+// Store connected users for real-time notifications
+const connectedUsers = new Map();
+
+io.on('connection', (socket) => {
+  console.log('User connected:', socket.id);
+
+  socket.on('register-user', (userId) => {
+    connectedUsers.set(userId, socket.id);
+    socket.join(`user-${userId}`);
+    console.log(`User ${userId} registered with socket ${socket.id}`);
+  });
+
+  socket.on('join-shipment-room', (shipmentId) => {
+    socket.join(`shipment-${shipmentId}`);
+    console.log(`Socket ${socket.id} joined shipment room ${shipmentId}`);
+  });
+
+  socket.on('update-location', ({ shipmentId, latitude, longitude, currentLocation }) => {
+    io.to(`shipment-${shipmentId}`).emit('location-updated', {
+      shipmentId,
+      latitude,
+      longitude,
+      currentLocation,
+      timestamp: new Date(),
+    });
+  });
+
+  socket.on('disconnect', () => {
+    for (const [userId, sockId] of connectedUsers.entries()) {
+      if (sockId === socket.id) {
+        connectedUsers.delete(userId);
+        break;
+      }
+    }
+    console.log('User disconnected:', socket.id);
+  });
+});
+
+app.set('io', io);
+app.set('connectedUsers', connectedUsers);
+
 const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173')
   .split(',')
   .map((origin) => origin.trim())
@@ -28,6 +80,7 @@ const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173')
 
 app.use(cors({ origin: allowedOrigins }));
 app.use(express.json({ limit: '1mb' }));
+app.use(apiLimiter);
 app.use((req, res, next) => {
   const methodsWithBody = ['POST', 'PUT', 'PATCH'];
   if (
@@ -45,18 +98,18 @@ app.get('/api/health', (req, res) => {
   res.status(200).json({ success: true, message: 'RouteFlow API is running', timestamp: new Date().toISOString() });
 });
 
-app.use('/api/auth', authRoutes);
+app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/public', publicRoutes);
 app.use('/api/customer', customerPortalRoutes);
 app.use('/api/provider', providerPortalRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/notifications', notificationRoutes);
-app.use('/api/customers', customerRoutes);
 app.use('/api/drivers', driverRoutes);
 app.use('/api/vehicles', vehicleRoutes);
 app.use('/api/routes', routeRoutes);
-app.use('/api/shipments', shipmentRoutes);
-app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/delivery-proof', deliveryProofRoutes);
+app.use('/api/auto-assign', autoAssignRoutes);
+app.use('/api/export', exportRoutes);
 
 // Global error handler — must be last
 app.use(errorHandler);
@@ -74,7 +127,7 @@ app.get('/', (req, res) => {
   }
 
   await connectDB();
-  app.listen(PORT, () => {
+  server.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
   });
 })();

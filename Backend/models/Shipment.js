@@ -149,6 +149,13 @@ const shipmentSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    deliveryProof: {
+      fileName: { type: String, default: '' },
+      originalName: { type: String, default: '' },
+      filePath: { type: String, default: '' },
+      fileSize: { type: Number, default: 0 },
+      uploadedAt: { type: Date, default: null },
+    },
     timeline: {
       type: [timelineEventSchema],
       default: [],

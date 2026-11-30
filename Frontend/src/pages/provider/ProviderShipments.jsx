@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { getProviderShipments, updateProviderShipment } from '../../services/providerPortalService';
 import { getDrivers } from '../../services/driverService';
 import { getVehicles } from '../../services/vehicleService';
@@ -20,6 +20,7 @@ const STATUS_OPTIONS = [
 
 export default function ProviderShipments({ historyOnly = false }) {
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const [shipments, setShipments] = useState([]);
   const [drivers, setDrivers] = useState([]);
   const [vehicles, setVehicles] = useState([]);
@@ -181,9 +182,22 @@ export default function ProviderShipments({ historyOnly = false }) {
                     <td>
                       <div className="d-flex gap-1">
                         {!historyOnly && (
-                          <button className="btn btn-outline-primary action-btn" onClick={() => openManage(s)}>Dispatch / Update</button>
+                          <>
+                            {s.status === 'pending' && !s.provider ? (
+                              <button className="btn btn-outline-success action-btn" onClick={() => navigate(`/provider/shipments/${s._id}/auto-assign`)}>
+                                <i className="bi bi-magic me-1" />Auto-Assign
+                              </button>
+                            ) : (
+                              <button className="btn btn-outline-primary action-btn" onClick={() => openManage(s)}>Dispatch / Update</button>
+                            )}
+                            {s.status === 'delivered' && !s.deliveryProof ? (
+                              <button className="btn btn-outline-info action-btn ms-1" onClick={() => navigate(`/provider/shipments/${s._id}/delivery-proof`)}>
+                                <i className="bi bi-file-earmark-text me-1" />Add Proof
+                              </button>
+                            ) : null}
+                            <button className="btn btn-outline-secondary action-btn" onClick={() => setViewing(s)}>Timeline</button>
+                          </>
                         )}
-                        <button className="btn btn-outline-secondary action-btn" onClick={() => setViewing(s)}>Timeline</button>
                       </div>
                     </td>
                   </tr>

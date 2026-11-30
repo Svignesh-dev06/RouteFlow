@@ -32,6 +32,8 @@ import ProviderShipments from './pages/provider/ProviderShipments';
 import ProviderAnalytics from './pages/provider/ProviderAnalytics';
 import ProviderProfile from './pages/provider/ProviderProfile';
 import ProviderSettings from './pages/provider/ProviderSettings';
+import AutoAssign from './pages/AutoAssign';
+import DeliveryProof from './pages/DeliveryProof';
 
 // Shared Fleet Management (scoped by backend per role)
 import Drivers from './pages/Drivers';
@@ -106,6 +108,8 @@ export default function App() {
           <Route path="analytics" element={<ProviderAnalytics />} />
           <Route path="profile" element={<ProviderProfile />} />
           <Route path="settings" element={<ProviderSettings />} />
+          <Route path="shipments/:id/auto-assign" element={<AutoAssign />} />
+          <Route path="shipments/:id/delivery-proof" element={<DeliveryProof />} />
         </Route>
 
         {/* Platform Admin Portal */}
