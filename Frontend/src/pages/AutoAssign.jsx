@@ -77,6 +77,7 @@ export default function AutoAssign() {
           <button className="btn btn-primary" onClick={() => navigate('/provider/shipments')}>
             Back to Shipments
           </button>
+        
         </div>
       </div>
     );
