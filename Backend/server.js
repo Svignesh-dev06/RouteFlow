@@ -25,6 +25,9 @@ const exportRoutes = require('./routes/exportRoutes');
 const app = express();
 const server = http.createServer(app);
 
+// Trust proxy — required for Vercel X-Forwarded-For header
+app.set('trust proxy', 1);
+
 // CORS origins — allow frontend + local dev
 const allowedOrigins = [
   ...(process.env.CORS_ORIGIN || 'http://localhost:5173').split(',').map((origin) => origin.trim()),
