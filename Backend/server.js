@@ -93,6 +93,18 @@ app.use((req, res, next) => {
   next();
 });
 
+app.use('/api', async (req, res, next) => {
+  try {
+    if (!process.env.JWT_SECRET) {
+      throw new Error('JWT_SECRET is not configured.');
+    }
+    await connectDB();
+    next();
+  } catch (error) {
+    next(error);
+  }
+});
+
 // API routes
 app.get('/api/health', (req, res) => {
   res.status(200).json({ success: true, message: 'RouteFlow API is running', timestamp: new Date().toISOString() });
@@ -114,20 +126,28 @@ app.use('/api/export', exportRoutes);
 // Global error handler — must be last
 app.use(errorHandler);
 
-const PORT = process.env.PORT || 5000;
-
 app.get('/', (req, res) => {
   res.send('Welcome to the RouteFlow API');
 });
 
-(async () => {
+const startLocalServer = async () => {
   if (!process.env.JWT_SECRET) {
     console.error('JWT_SECRET is not configured. Set it in Backend/.env.');
     process.exit(1);
   }
 
   await connectDB();
-  server.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
+  const port = process.env.PORT || 5000;
+  server.listen(port, () => {
+    console.log(`Server running on port ${port}`);
   });
-})();
+};
+
+if (process.env.VERCEL) {
+  module.exports = server;
+} else {
+  startLocalServer().catch(() => {
+    console.error('Backend startup failed. Verify MONGO_URI and JWT_SECRET configuration.');
+    process.exit(1);
+  });
+}

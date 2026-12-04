@@ -10,31 +10,30 @@
 // ============================================================
 
 const mongoose = require('mongoose');
+let connectionPromise;
 
-/**
- * connectDB
- * Connects Mongoose to the MongoDB Atlas cluster using the
- * MONGO_URI environment variable loaded by dotenv in server.js.
- *
- * - Throws (and exits the process) if the URI is missing or
- *   the connection fails, so we never start the server in a
- *   broken state.
- */
 const connectDB = async () => {
-  // Guard: refuse to start if the URI was not provided
   if (!process.env.MONGO_URI) {
-    console.error('MONGO_URI is not defined. Check Backend/.env or your environment configuration.');
-    process.exit(1); // Exit the Node process — do not start the server
+    throw new Error('MONGO_URI is not configured.');
   }
 
-  try {
-    await mongoose.connect(process.env.MONGO_URI);
-
-    console.log('MongoDB connected successfully.');
-  } catch {
-    console.error('MongoDB connection failed. Check Atlas connectivity and credentials.');
-    process.exit(1); // Exit so the server never starts in a broken state
+  if (mongoose.connection.readyState === 1) {
+    return mongoose.connection;
   }
+
+  if (!connectionPromise) {
+    connectionPromise = mongoose.connect(process.env.MONGO_URI)
+      .then(() => {
+        console.log('MongoDB connected successfully.');
+        return mongoose.connection;
+      })
+      .catch((error) => {
+        connectionPromise = null;
+        throw error;
+      });
+  }
+
+  return connectionPromise;
 };
 
 module.exports = connectDB;
