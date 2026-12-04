@@ -3,7 +3,9 @@ import { getRoutes, createRoute, updateRoute, deleteRoute } from '../services/ro
 import { getDrivers } from '../services/driverService';
 import { getVehicles } from '../services/vehicleService';
 import errorMessage from '../services/errorMessage';
-import Loader from '../components/common/Loader';
+import PageHeader from '../components/common/PageHeader';
+import DataTable from '../components/common/DataTable';
+import Modal from '../components/common/Modal';
 import ConfirmModal from '../components/common/ConfirmModal';
 import StatusBadge from '../components/common/StatusBadge';
 import { useAuth } from '../context/useAuth';
@@ -26,6 +28,7 @@ export default function RoutesPage() {
   const [vehicles, setVehicles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(EMPTY);
   const [editId, setEditId] = useState(null);
@@ -59,9 +62,12 @@ export default function RoutesPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const filtered = routes.filter((r) =>
-    [r.name, r.source, r.destination, r.provider?.companyName].some((v) => v?.toLowerCase().includes(search.toLowerCase()))
-  );
+  const filtered = routes.filter((r) => {
+    const matchText = [r.name, r.source, r.destination, r.provider?.companyName]
+      .some((v) => v?.toLowerCase().includes(search.toLowerCase()));
+    const matchStatus = !statusFilter || r.status === statusFilter;
+    return matchText && matchStatus;
+  });
 
   const openCreate = () => { setForm(EMPTY); setEditId(null); setFormError(''); setShowForm(true); };
   const openEdit = (r) => {
@@ -111,103 +117,101 @@ export default function RoutesPage() {
     }
   };
 
+  const columns = [
+    { key: 'name', label: 'Route Name', render: (r) => <span className="fw-semibold">{r.name}</span> },
+    ...(isAdmin ? [{ key: 'provider', label: 'Provider', render: (r) => <span className="small">{r.provider?.companyName || 'Platform'}</span> }] : []),
+    { key: 'corridor', label: 'Corridor', render: (r) => <span className="small">{r.source} → {r.destination}</span> },
+    { key: 'distance', label: 'Distance / ETA', render: (r) => <span className="small">{r.distanceKm} km &bull; {r.estimatedDurationHrs} hrs</span> },
+    { key: 'driver', label: 'Driver', render: (r) => <span className="small">{r.assignedDriver?.name || 'Unassigned'}</span> },
+    { key: 'vehicle', label: 'Vehicle', render: (r) => <span className="small">{r.assignedVehicle?.registrationNumber || 'Unassigned'}</span> },
+    { key: 'status', label: 'Status', render: (r) => <StatusBadge status={r.status} /> },
+    ...(canManage
+      ? [{
+          key: 'actions',
+          label: 'Actions',
+          render: (r) => (
+            <div className="d-flex gap-1">
+              <button type="button" className="btn btn-outline-primary action-btn" onClick={() => openEdit(r)}>Edit</button>
+              <button type="button" className="btn btn-outline-danger action-btn" onClick={() => setDeleteTarget(r._id)}>Delete</button>
+            </div>
+          ),
+        }]
+      : []),
+  ];
+
   return (
     <>
-      <div className="page-header d-flex justify-content-between align-items-center">
-        <div>
-          <h4 className="mb-1">{isAdmin ? 'Platform Routes' : 'My Logistics Routes'}</h4>
-          <p className="text-muted small mb-0">{isAdmin ? 'Monitor transit corridors across all carriers' : 'Manage service corridors and default fleet assignments'}</p>
-        </div>
-        {canManage && <button className="btn btn-primary btn-sm" onClick={openCreate}><i className="bi bi-plus-lg me-1" />Add Route</button>}
-      </div>
+      <PageHeader
+        eyebrow="Transit Corridors"
+        title={isAdmin ? 'Platform Routes' : 'Route Management'}
+        subtitle={isAdmin ? 'Monitor transit corridors across all carriers' : 'Define freight corridors and default driver/vehicle assignments'}
+        actions={
+          canManage && (
+            <button type="button" className="btn btn-primary btn-sm" onClick={openCreate}>
+              <i className="bi bi-plus-lg me-1" />Add Route
+            </button>
+          )
+        }
+      />
 
-      {pageError && <div className="alert alert-danger" role="alert">{pageError}</div>}
-      <div className="table-card card">
-        <div className="card-header d-flex justify-content-between align-items-center">
-          <strong className="small">All Routes ({filtered.length})</strong>
-          <input className="form-control form-control-sm search-box" placeholder="Search routes..." value={search} onChange={(e) => setSearch(e.target.value)} />
-        </div>
-        <div className="table-responsive">
-          {loading ? <Loader /> : filtered.length === 0 ? <div className="empty-state"><i className="bi bi-signpost-split d-block" />No routes found</div> : (
-            <table className="table table-hover mb-0">
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  {isAdmin && <th>Provider</th>}
-                  <th>Source → Destination</th>
-                  <th>Distance</th>
-                  <th>Est. Duration</th>
-                  <th>Driver</th>
-                  <th>Vehicle</th>
-                  <th>Status</th>
-                  {canManage && <th>Actions</th>}
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((r) => (
-                  <tr key={r._id}>
-                    <td className="fw-semibold">{r.name}</td>
-                    {isAdmin && <td className="small">{r.provider?.companyName || <span className="text-muted">Platform</span>}</td>}
-                    <td className="small">{r.source} <i className="bi bi-arrow-right text-muted" /> {r.destination}</td>
-                    <td className="small">{r.distanceKm} km</td>
-                    <td className="small">{r.estimatedDurationHrs} hrs</td>
-                    <td className="small">{r.assignedDriver?.name || <span className="text-muted">Unassigned</span>}</td>
-                    <td className="small">{r.assignedVehicle?.registrationNumber || <span className="text-muted">Unassigned</span>}</td>
-                    <td><StatusBadge status={r.status} /></td>
-                    {canManage && (
-                      <td>
-                        <button className="btn btn-outline-primary action-btn me-1" onClick={() => openEdit(r)}>Edit</button>
-                        <button className="btn btn-outline-danger action-btn" onClick={() => setDeleteTarget(r._id)}>Delete</button>
-                      </td>
-                    )}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </div>
-      </div>
+      <DataTable
+        title="Routes"
+        columns={columns}
+        rows={filtered}
+        loading={loading}
+        error={pageError}
+        onRetry={load}
+        searchValue={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search route, source, or destination..."
+        filters={
+          <select className="form-select form-select-sm" style={{ width: 145 }} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+            <option value="">All Statuses</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+            <option value="completed">Completed</option>
+          </select>
+        }
+        emptyIcon="bi-signpost-split"
+        emptyTitle="No routes found"
+        emptyMessage="Add freight corridors to streamline driver and vehicle dispatch."
+      />
 
-      {showForm && (
-        <div className="modal show d-block" style={{ background: 'rgba(0,0,0,0.5)' }}>
-          <div className="modal-dialog modal-dialog-centered modal-lg">
-            <div className="modal-content">
-              <div className="modal-header"><h5 className="modal-title">{editId ? 'Edit Route' : 'Add Route'}</h5><button className="btn-close" onClick={() => setShowForm(false)} /></div>
-              <form onSubmit={handleSave}>
-                <div className="modal-body">
-                  {formError && <div className="alert alert-danger py-2 small" role="alert">{formError}</div>}
-                  <div className="row g-3">
-                    <div className="col-12"><label className="form-label small fw-semibold">Route Name *</label><input className="form-control form-control-sm" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required /></div>
-                    <div className="col-md-6"><label className="form-label small fw-semibold">Source *</label><input className="form-control form-control-sm" value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value })} required /></div>
-                    <div className="col-md-6"><label className="form-label small fw-semibold">Destination *</label><input className="form-control form-control-sm" value={form.destination} onChange={(e) => setForm({ ...form, destination: e.target.value })} required /></div>
-                    <div className="col-md-6"><label className="form-label small fw-semibold">Distance (km) *</label><input type="number" step="0.1" className="form-control form-control-sm" value={form.distanceKm} onChange={(e) => setForm({ ...form, distanceKm: e.target.value })} required /></div>
-                    <div className="col-md-6"><label className="form-label small fw-semibold">Est. Duration (hrs) *</label><input type="number" step="0.1" className="form-control form-control-sm" value={form.estimatedDurationHrs} onChange={(e) => setForm({ ...form, estimatedDurationHrs: e.target.value })} required /></div>
-                    <div className="col-md-6"><label className="form-label small fw-semibold">Assign Driver</label>
-                      <select className="form-select form-select-sm" value={form.assignedDriver} onChange={(e) => setForm({ ...form, assignedDriver: e.target.value })}>
-                        <option value="">— Unassigned —</option>
-                        {drivers.map((d) => <option key={d._id} value={d._id}>{d.name} ({d.availability})</option>)}
-                      </select>
-                    </div>
-                    <div className="col-md-6"><label className="form-label small fw-semibold">Assign Vehicle</label>
-                      <select className="form-select form-select-sm" value={form.assignedVehicle} onChange={(e) => setForm({ ...form, assignedVehicle: e.target.value })}>
-                        <option value="">— Unassigned —</option>
-                        {vehicles.map((v) => <option key={v._id} value={v._id}>{v.registrationNumber} – {v.brand} {v.model}</option>)}
-                      </select>
-                    </div>
-                    <div className="col-md-6"><label className="form-label small fw-semibold">Status</label>
-                      <select className="form-select form-select-sm" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
-                        <option value="active">Active</option><option value="inactive">Inactive</option><option value="completed">Completed</option>
-                      </select>
-                    </div>
-                    <div className="col-12"><label className="form-label small fw-semibold">Notes</label><textarea className="form-control form-control-sm" rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
-                  </div>
-                </div>
-                <div className="modal-footer"><button type="button" className="btn btn-secondary btn-sm" onClick={() => setShowForm(false)}>Cancel</button><button type="submit" className="btn btn-primary btn-sm" disabled={saving}>{saving ? 'Saving...' : 'Save'}</button></div>
-              </form>
+      <Modal show={showForm} title={editId ? 'Edit Route' : 'Add Route'} size="lg" onClose={() => setShowForm(false)}>
+        <form onSubmit={handleSave}>
+          {formError && <div className="alert alert-danger py-2 small" role="alert">{formError}</div>}
+          <div className="row g-3">
+            <div className="col-12"><label className="form-label">Route Name *</label><input className="form-control form-control-sm" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required /></div>
+            <div className="col-md-6"><label className="form-label">Source *</label><input className="form-control form-control-sm" value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value })} required /></div>
+            <div className="col-md-6"><label className="form-label">Destination *</label><input className="form-control form-control-sm" value={form.destination} onChange={(e) => setForm({ ...form, destination: e.target.value })} required /></div>
+            <div className="col-md-6"><label className="form-label">Distance (km) *</label><input type="number" step="0.1" className="form-control form-control-sm" value={form.distanceKm} onChange={(e) => setForm({ ...form, distanceKm: e.target.value })} required /></div>
+            <div className="col-md-6"><label className="form-label">Est. Duration (hrs) *</label><input type="number" step="0.1" className="form-control form-control-sm" value={form.estimatedDurationHrs} onChange={(e) => setForm({ ...form, estimatedDurationHrs: e.target.value })} required /></div>
+            <div className="col-md-6"><label className="form-label">Assign Driver</label>
+              <select className="form-select form-select-sm" value={form.assignedDriver} onChange={(e) => setForm({ ...form, assignedDriver: e.target.value })}>
+                <option value="">— Unassigned —</option>
+                {drivers.map((d) => <option key={d._id} value={d._id}>{d.name} ({d.availability})</option>)}
+              </select>
             </div>
+            <div className="col-md-6"><label className="form-label">Assign Vehicle</label>
+              <select className="form-select form-select-sm" value={form.assignedVehicle} onChange={(e) => setForm({ ...form, assignedVehicle: e.target.value })}>
+                <option value="">— Unassigned —</option>
+                {vehicles.map((v) => <option key={v._id} value={v._id}>{v.registrationNumber} – {v.brand} {v.model}</option>)}
+              </select>
+            </div>
+            <div className="col-md-6"><label className="form-label">Status</label>
+              <select className="form-select form-select-sm" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
+                <option value="active">Active</option><option value="inactive">Inactive</option><option value="completed">Completed</option>
+              </select>
+            </div>
+            <div className="col-12"><label className="form-label">Notes</label><textarea className="form-control form-control-sm" rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
           </div>
-        </div>
-      )}
+          <div className="d-flex justify-content-end gap-2 mt-4">
+            <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => setShowForm(false)}>Cancel</button>
+            <button type="submit" className="btn btn-primary btn-sm" disabled={saving}>{saving ? 'Saving...' : 'Save Route'}</button>
+          </div>
+        </form>
+      </Modal>
+
       <ConfirmModal show={!!deleteTarget} title="Delete Route" message="Delete this route permanently?" onConfirm={handleDelete} onCancel={() => setDeleteTarget(null)} loading={deleting} />
     </>
   );

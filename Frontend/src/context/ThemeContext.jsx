@@ -1,10 +1,12 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { updateProfile } from '../services/authService';
+import { useAuth } from './useAuth';
 
 const STORAGE_KEY = 'routeflow:appearance';
-const defaults = { mode: 'system', accent: 'blue', customAccent: '#2563A6' };
+const defaults = { mode: 'light', accent: 'blue', customAccent: '#2563EB' };
 const presets = {
-  blue: { label: 'Professional Blue', value: '#2563A6' },
+  blue: { label: 'Professional Blue', value: '#2563EB' },
   indigo: { label: 'Indigo', value: '#4F46E5' },
   emerald: { label: 'Emerald', value: '#16845B' },
   orange: { label: 'Orange', value: '#D97706' },
@@ -13,16 +15,19 @@ const presets = {
 };
 const ThemeContext = createContext(null);
 
-function readPreference() {
+function normalizePreference(parsed = {}) {
+  return {
+    mode: ['light', 'dark', 'system'].includes(parsed.mode) ? parsed.mode : defaults.mode,
+    accent: presets[parsed.accent] || parsed.accent === 'custom' ? parsed.accent : defaults.accent,
+    customAccent: /^#[0-9a-f]{6}$/i.test(parsed.customAccent || '') ? parsed.customAccent : defaults.customAccent,
+  };
+}
+
+function readPreference(key = STORAGE_KEY) {
   try {
-    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-    return {
-      mode: ['light', 'dark', 'system'].includes(parsed.mode) ? parsed.mode : defaults.mode,
-      accent: presets[parsed.accent] || parsed.accent === 'custom' ? parsed.accent : defaults.accent,
-      customAccent: /^#[0-9a-f]{6}$/i.test(parsed.customAccent || '') ? parsed.customAccent : defaults.customAccent,
-    };
+    return normalizePreference(JSON.parse(localStorage.getItem(key) || '{}'));
   } catch {
-    return defaults;
+    return { ...defaults };
   }
 }
 
@@ -43,6 +48,8 @@ export function applyAppearance(preference, systemDark = window.matchMedia?.('(p
   root.dataset.theme = dark ? 'dark' : 'light';
   root.dataset.themeMode = preference.mode;
   root.style.colorScheme = dark ? 'dark' : 'light';
+  root.style.setProperty('--color-primary', accent);
+  root.style.setProperty('--color-accent', 'var(--accent-orange)');
   root.style.setProperty('--primary', accent);
   root.style.setProperty('--primary-dark', `color-mix(in srgb, ${accent}, #101820 24%)`);
   root.style.setProperty('--primary-rgb', `${r}, ${g}, ${b}`);
@@ -59,20 +66,65 @@ export function applyAppearance(preference, systemDark = window.matchMedia?.('(p
 }
 
 export function ThemeProvider({ children }) {
+  const { user, updateAuthState } = useAuth();
   const [preference, setPreference] = useState(readPreference);
+  const [loadedUserId, setLoadedUserId] = useState('');
+  const [syncStatus, setSyncStatus] = useState('saved');
   const update = useCallback((patch) => setPreference((current) => ({ ...current, ...patch })), []);
   const reset = useCallback(() => setPreference(defaults), []);
+  const userId = user?._id || '';
+
   useEffect(() => {
+    const preferenceKey = userId ? `${STORAGE_KEY}:${userId}` : STORAGE_KEY;
+    const nextPreference = user?.appearance
+      ? normalizePreference(user.appearance)
+      : readPreference(preferenceKey);
+    setPreference(nextPreference);
+    setLoadedUserId(userId);
+  }, [userId, user?.appearance]);
+
+  useLayoutEffect(() => {
     const media = window.matchMedia('(prefers-color-scheme: dark)');
     const apply = () => applyAppearance(preference, media.matches);
     apply();
     media.addEventListener?.('change', apply);
     return () => media.removeEventListener?.('change', apply);
   }, [preference]);
+
   useEffect(() => {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(preference)); } catch { /* storage may be disabled */ }
-  }, [preference]);
-  const value = useMemo(() => ({ ...preference, presets, update, reset }), [preference, update, reset]);
+    if (loadedUserId !== userId) return;
+
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(preference));
+      if (userId) localStorage.setItem(`${STORAGE_KEY}:${userId}`, JSON.stringify(preference));
+    } catch {
+      setSyncStatus('error');
+      return;
+    }
+
+    if (!userId || JSON.stringify(normalizePreference(user?.appearance)) === JSON.stringify(preference)) {
+      setSyncStatus('saved');
+      return;
+    }
+
+    setSyncStatus('saving');
+    const timeoutId = window.setTimeout(async () => {
+      try {
+        const { data } = await updateProfile({ appearance: preference });
+        updateAuthState({ user: data.user });
+        setSyncStatus('saved');
+      } catch {
+        setSyncStatus('error');
+      }
+    }, 350);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [loadedUserId, preference, updateAuthState, user, userId]);
+
+  const value = useMemo(
+    () => ({ ...preference, presets, update, reset, syncStatus }),
+    [preference, update, reset, syncStatus]
+  );
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 

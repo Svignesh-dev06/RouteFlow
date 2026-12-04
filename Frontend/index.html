@@ -1,12 +1,44 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f7f4ed" />
-    <meta name="description" content="RouteFlow connects freight booking, verified logistics providers, fleet operations, and shipment tracking in one platform." />
-    <title>RouteFlow | Heavy Freight &amp; Logistics Network</title>
+    <meta name="theme-color" content="#142D4E" />
+    <meta name="description" content="RouteFlow connects freight booking, verified logistics providers, fleet operations, driver dispatch, and shipment tracking in one enterprise platform." />
+    <title>RouteFlow | Enterprise Freight &amp; Fleet Logistics</title>
+    <script>
+      (function () {
+        try {
+          var presets = {
+            blue: '#2563EB',
+            indigo: '#4F46E5',
+            emerald: '#16845B',
+            orange: '#D97706',
+            violet: '#7C3AED',
+            teal: '#0F766E'
+          };
+          var rawUser = localStorage.getItem('rf_user');
+          var user = rawUser ? JSON.parse(rawUser) : null;
+          var key = user && user._id ? 'routeflow:appearance:' + user._id : 'routeflow:appearance';
+          var rawPref = localStorage.getItem(key) || localStorage.getItem('routeflow:appearance');
+          var pref = rawPref ? JSON.parse(rawPref) : (user && user.appearance ? user.appearance : {});
+          var mode = pref.mode || 'light';
+          var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isDark = mode === 'dark' || (mode === 'system' && sysDark);
+          var accent = pref.accent === 'custom' && /^#[0-9a-f]{6}$/i.test(pref.customAccent || '')
+            ? pref.customAccent
+            : (presets[pref.accent] || presets.blue);
+          var root = document.documentElement;
+          root.dataset.theme = isDark ? 'dark' : 'light';
+          root.dataset.themeMode = mode;
+          root.style.colorScheme = isDark ? 'dark' : 'light';
+          root.style.setProperty('--color-primary', accent);
+          root.style.setProperty('--primary', accent);
+          root.style.setProperty('--bs-primary', accent);
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

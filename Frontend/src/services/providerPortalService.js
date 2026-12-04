@@ -11,3 +11,7 @@ export const rejectShipmentRequest = (id, reason) => api.patch(`/provider/reques
 export const getProviderShipments = (params) => api.get('/provider/shipments', { params });
 export const updateProviderShipment = (id, data) => api.patch(`/provider/shipments/${id}`, data);
 export const getProviderAnalytics = () => api.get('/provider/analytics');
+
+export const getProviderQuotations = () => api.get('/provider/quotations');
+export const submitProviderQuote = (id, data) => api.patch(`/provider/quotations/${id}/quote`, data);
+export const declineQuotationProvider = (id, reason) => api.patch(`/provider/quotations/${id}/decline`, { reason });

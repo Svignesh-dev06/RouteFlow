@@ -18,9 +18,10 @@ api.interceptors.response.use(
       localStorage.removeItem('rf_user');
       localStorage.removeItem('rf_provider');
       localStorage.removeItem('rf_customer');
+      localStorage.removeItem('rf_driver');
       window.dispatchEvent(new Event('rf:unauthorized'));
       const path = window.location.pathname;
-      if (path.startsWith('/customer') || path.startsWith('/provider') || path.startsWith('/admin')) {
+      if (path.startsWith('/customer') || path.startsWith('/provider') || path.startsWith('/driver') || path.startsWith('/admin')) {
         window.location.href = '/login';
       }
     }

@@ -3,12 +3,20 @@ import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth';
 import { getRoleHomePath } from '../../context/roleHome';
 import BrandMark from '../../components/common/BrandMark';
+import ThemeToggle from '../../components/common/ThemeToggle';
 import { login } from '../../services/authService';
 import errorMessage from '../../services/errorMessage';
 
+const WORKSPACES = [
+  { id: 'customer', label: 'Customer', icon: 'bi-box-seam', detail: 'Shipments' },
+  { id: 'provider', label: 'Provider', icon: 'bi-building', detail: 'Fleet & orders' },
+  { id: 'driver', label: 'Driver', icon: 'bi-truck', detail: 'Assigned trips' },
+  { id: 'admin', label: 'Admin', icon: 'bi-shield-lock', detail: 'Platform' },
+];
+
 export default function Login() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const validRoles = ['customer', 'provider', 'admin'];
+  const validRoles = ['customer', 'provider', 'driver', 'admin'];
   const selectedRole = validRoles.includes(searchParams.get('role')) ? searchParams.get('role') : 'customer';
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
@@ -27,6 +35,7 @@ export default function Login() {
       authLogin(data.user, data.token, {
         provider: data.provider || null,
         customer: data.customer || null,
+        driver: data.driver || null,
       });
       navigate(getRoleHomePath(data.user.role));
     } catch (err) {
@@ -38,27 +47,26 @@ export default function Login() {
 
   return (
     <div className="auth-page">
-      <div className="auth-card" style={{ maxWidth: 440 }}>
+      <div className="auth-card" style={{ maxWidth: 480 }}>
         <div className="d-flex justify-content-between align-items-center mb-4">
-          <Link to="/" className="text-decoration-none text-dark fw-bold fs-4 d-flex align-items-center gap-2">
+          <Link to="/" className="text-decoration-none fw-bold fs-4 d-flex align-items-center gap-2">
             <BrandMark size={34} />
             <span className="auth-logo">RouteFlow</span>
           </Link>
-          <Link to="/track" className="btn btn-sm btn-outline-secondary">
-            <i className="bi bi-radar me-1" />Track
-          </Link>
+          <div className="d-flex align-items-center gap-2">
+            <ThemeToggle />
+            <Link to="/track" className="btn btn-sm btn-outline-secondary">
+              <i className="bi bi-radar me-1" />Track
+            </Link>
+          </div>
         </div>
 
-        <h4 className="mb-1">Welcome back</h4>
+        <h4 className="fw-bold mb-1">Welcome back</h4>
         <p className="text-muted small mb-3">Choose your workspace, then sign in with your RouteFlow account.</p>
 
         <div className="auth-role-grid row g-2 mb-3">
-          {[
-            { id: 'customer', label: 'Customer', icon: 'bi-box-seam', detail: 'Shipments' },
-            { id: 'provider', label: 'Provider', icon: 'bi-truck', detail: 'Fleet operations' },
-            { id: 'admin', label: 'Admin', icon: 'bi-shield-lock', detail: 'Platform tools' },
-          ].map((role) => (
-            <div className="col-4" key={role.id}>
+          {WORKSPACES.map((role) => (
+            <div className="col-6 col-sm-3" key={role.id}>
               <button
                 type="button"
                 className={`btn w-100 text-start ${selectedRole === role.id ? 'selected' : ''}`}
@@ -66,32 +74,27 @@ export default function Login() {
                 aria-pressed={selectedRole === role.id}
               >
                 <i className={`bi ${role.icon} fs-5 d-block mb-1`} />
-                <span className="d-block fw-bold">{role.label}</span>
-                <span className="d-block text-muted" style={{ fontSize: '0.68rem' }}>{role.detail}</span>
+                <span className="d-block fw-bold small">{role.label}</span>
+                <span className="d-block text-muted" style={{ fontSize: '0.67rem' }}>{role.detail}</span>
               </button>
             </div>
           ))}
-        </div>
-
-        <div className="small text-muted mb-3">
-          <i className="bi bi-info-circle me-1 text-primary" />
-          Choose the workspace for your account. Managers use the Admin workspace.
         </div>
 
         {error && <div className="alert alert-danger py-2 small" role="alert">{error}</div>}
 
         <form onSubmit={handleSubmit}>
           <div className="mb-3">
-            <label className="form-label small fw-semibold">Email Address</label>
+            <label className="form-label">Email Address</label>
             <input type="email" name="email" className="form-control" value={form.email} onChange={handleChange} required autoFocus />
           </div>
           <div className="mb-4">
-            <label className="form-label small fw-semibold">Password</label>
+            <label className="form-label">Password</label>
             <input type="password" name="password" className="form-control" value={form.password} onChange={handleChange} required />
           </div>
-          <button type="submit" className="btn btn-primary w-100 py-2 fw-semibold" disabled={loading}>
+          <button type="submit" className="btn btn-primary w-100 py-2" disabled={loading}>
             {loading && <span className="spinner-border spinner-border-sm me-2" />}
-            Sign In
+            Sign In to {WORKSPACES.find((w) => w.id === selectedRole)?.label} Portal
           </button>
         </form>
 

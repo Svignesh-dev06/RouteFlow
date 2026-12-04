@@ -1,47 +1,63 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getPublicProviders, getPublicStats, submitContactInquiry } from '../../services/publicService';
 import { useAuth } from '../../context/useAuth';
 import errorMessage from '../../services/errorMessage';
-import FreightRoutePreview from '../../components/common/FreightRoutePreview';
+import ImageWithFallback from '../../components/common/ImageWithFallback';
 import { FAQS } from '../../data/faqs';
 
 const SERVICES = [
   {
-    icon: 'bi-lightning-charge-fill',
-    color: 'text-primary bg-primary-subtle',
-    title: 'Express Parcel Delivery',
-    desc: 'Priority door-to-door parcel shipping with live milestone updates and guaranteed dispatch windows.',
-  },
-  {
     icon: 'bi-truck',
-    color: 'text-dark bg-light',
     title: 'Commercial Freight & FTL',
-    desc: 'Full and partial truckload movement for commercial, palletized, and heavy cargo through verified carriers.',
+    desc: 'Full and partial truckload capacity across regional and national freight corridors with verified carriers.',
+    image: '/images/trucks/heavy-freight-truck.webp',
+    alt: 'Heavy-duty semi-truck transporting commercial freight on an interstate highway',
   },
   {
-    icon: 'bi-snow',
-    color: 'text-success bg-success-subtle',
-    title: 'Cold Chain Logistics',
-    desc: 'Temperature-sensitive transport for pharmaceuticals, perishables, and specialty cargo.',
+    icon: 'bi-box-seam',
+    title: 'Warehouse & Pallet Operations',
+    desc: 'Structured dock loading, palletized cargo staging, and inventory handoff across distribution centers.',
+    image: '/images/warehouse/warehouse-interior.webp',
+    alt: 'Forklift operating inside a modern high-rack distribution warehouse',
   },
   {
-    icon: 'bi-signpost-split-fill',
-    color: 'text-warning bg-warning-subtle',
-    title: 'Smart Route Planning',
-    desc: 'Optimize multi-stop transit corridors, driver assignments, and vehicle utilization from one hub.',
+    icon: 'bi-lightning-charge-fill',
+    title: 'Loading & Last-Mile Unloading',
+    desc: 'Coordinated forklift loading, linehaul transit, and proof-of-delivery capture at destination.',
+    image: '/images/loading/loading-operations.webp',
+    alt: 'Forklift loading palletized freight into a transport trailer',
+  },
+];
+
+const VEHICLE_CATEGORIES = [
+  {
+    title: 'Heavy Freight Semi-Trucks',
+    capacity: '18 – 35 Tons',
+    useCase: 'Long-haul interstate cargo and multi-pallet B2B contracts',
+    image: '/images/trucks/heavy-freight-truck.webp',
+    alt: 'Heavy freight truck hauling commercial trailer on highway',
   },
   {
-    icon: 'bi-radar',
-    color: 'text-danger bg-danger-subtle',
-    title: 'Real-Time Shipment Tracking',
-    desc: 'Shareable tracking IDs with transparent pickup, in-transit, out-for-delivery, and proof-of-delivery timelines.',
+    title: 'Intermodal Container Trucks',
+    capacity: '20ft / 40ft Containers',
+    useCase: 'Port drayage, bonded customs freight, and sealed industrial loads',
+    image: '/images/trucks/container-truck.webp',
+    alt: 'Container truck positioned beside intermodal shipping containers at a freight terminal',
   },
   {
-    icon: 'bi-shield-check',
-    color: 'text-primary bg-primary-subtle',
-    title: 'Verified Carrier Network',
-    desc: 'Every logistics provider undergoes platform admin verification before accepting commercial shipments.',
+    title: 'Flatbed & Heavy Equipment',
+    capacity: '12 – 28 Tons',
+    useCase: 'Machinery, steel coils, construction material, and oversized cargo',
+    image: '/images/trucks/flatbed-cargo-truck.webp',
+    alt: 'Open-deck flatbed truck loaded with strapped industrial cargo',
+  },
+  {
+    title: 'Commercial Delivery Vans',
+    capacity: '1 – 3.5 Tons',
+    useCase: 'Regional distribution, express parcels, and urban last-mile runs',
+    image: '/images/vehicles/delivery-van.webp',
+    alt: 'Stacked parcel boxes organized inside a commercial delivery van',
   },
 ];
 
@@ -52,21 +68,54 @@ const SAMPLE_TESTIMONIALS = [
     role: 'Operations Lead, Apex Retail (Sample)',
   },
   {
-    quote: 'As a mid-sized fleet carrier, receiving structured shipment requests and assigning drivers and trucks in one portal keeps our trucks full.',
+    quote: 'Receiving structured shipment requests and assigning drivers and trucks in one portal keeps our fleet running at high utilization.',
     author: 'Priya Nair',
     role: 'Fleet Director, SwiftHaul Logistics (Sample)',
   },
   {
-    quote: 'The approval workflow and live status timeline eliminated dozens of daily phone calls between our warehouse and carriers.',
+    quote: 'Driver mobile updates and uploaded proof-of-delivery receipts eliminated dozens of daily phone calls between warehouses.',
     author: 'Vikram Rao',
     role: 'Supply Chain Manager, MedLine (Sample)',
+  },
+];
+
+const HERO_IMAGES = [
+  {
+    id: 'hero-1',
+    src: 'https://images.unsplash.com/photo-1586427826811-9e97499b2aeb?w=1200&q=80',
+    alt: 'Heavy commercial freight trucks hauling trailers along highway',
+    caption: 'Interstate Heavy Haulage',
+  },
+  {
+    id: 'hero-2',
+    src: 'https://images.unsplash.com/photo-1533351811211-757c1e80e862?w=1200&q=80',
+    alt: 'Freight logistics warehouse and cargo operations',
+    caption: 'Regional Distribution Network',
+  },
+  {
+    id: 'hero-3',
+    src: 'https://images.unsplash.com/photo-1552332584-d92d9199918e?w=1200&q=80',
+    alt: 'Semi truck fleet parked at logistics terminal',
+    caption: 'Verified Carrier Fleet',
+  },
+  {
+    id: 'hero-4',
+    src: 'https://images.unsplash.com/photo-1526824867491-97e84983b0c9?w=1200&q=80',
+    alt: 'Delivery truck loading cargo at dock',
+    caption: 'Last-Mile Delivery',
+  },
+  {
+    id: 'hero-5',
+    src: 'https://images.unsplash.com/photo-1590404293134-22067419236c?w=1200&q=80',
+    alt: 'Container trucks at intermodal freight terminal',
+    caption: 'Container & Intermodal',
   },
 ];
 
 function StatValue({ value }) {
   const numericValue = Number(value);
   const displayValue = Number.isFinite(numericValue) ? numericValue.toLocaleString() : value;
-  return <div className="fs-4 fw-bold text-dark">{displayValue}</div>;
+  return <div className="fs-4 fw-bold">{displayValue}</div>;
 }
 
 export default function LandingPage() {
@@ -90,6 +139,32 @@ export default function LandingPage() {
   });
   const [contactStatus, setContactStatus] = useState({ type: '', text: '' });
   const [sendingContact, setSendingContact] = useState(false);
+  const [activeHeroIndex, setActiveHeroIndex] = useState(0);
+  const heroTrackRef = useRef(null);
+  const [isScrollPaused, setIsScrollPaused] = useState(false);
+
+  useEffect(() => {
+    if (isScrollPaused || HERO_IMAGES.length <= 1) return;
+    const track = heroTrackRef.current;
+    if (!track) return;
+    const scrollAmount = 300; // scroll pixels per step
+    const maxScroll = track.scrollWidth - track.clientWidth;
+    let current = track.scrollLeft;
+
+    const interval = setInterval(() => {
+      current += scrollAmount;
+      if (current >= maxScroll) {
+        current = 0;
+      }
+      track.scrollTo({ left: current, behavior: 'smooth' });
+      setActiveHeroIndex(Math.min(Math.floor(current / (track.clientWidth / HERO_IMAGES.length)), HERO_IMAGES.length - 1));
+    }, 4000);
+
+    return () => clearInterval(interval);
+  }, [isScrollPaused]);
+
+  const pauseScroll = () => setIsScrollPaused(true);
+  const resumeScroll = () => setIsScrollPaused(false);
 
   useEffect(() => {
     getPublicStats().then(({ data }) => setStats(data.data)).catch(() => {});
@@ -136,9 +211,10 @@ export default function LandingPage() {
 
   const quoteProvider = providers.find((provider) => provider._id === quoteProviderId);
   const parsedQuoteWeight = Number(quoteWeight);
-  const quoteEstimate = quoteProvider && Number.isFinite(parsedQuoteWeight) && parsedQuoteWeight >= 0.5
-    ? Math.round(parsedQuoteWeight * (quoteProvider.baseRatePerKg || 45))
-    : null;
+  const quoteEstimate =
+    quoteProvider && Number.isFinite(parsedQuoteWeight) && parsedQuoteWeight >= 0.5
+      ? Math.round(parsedQuoteWeight * (quoteProvider.baseRatePerKg || 45))
+      : null;
 
   return (
     <>
@@ -149,69 +225,104 @@ export default function LandingPage() {
         </div>
       )}
 
+      {/* Hero Section with Scrolling Freight Image Gallery */}
       <section className="hero-section">
-        <div className="hero-art">
-          <FreightRoutePreview />
-        </div>
-        <div className="container hero-content">
-          <div className="hero-copy">
-            <div className="hero-copy-top">
+        <div className="container">
+          <div className="row align-items-center g-4 g-lg-5">
+            <div className="col-lg-6">
               <div className="hero-badge">
                 <i className="bi bi-truck-front-fill text-primary" />
-                FREIGHT OPERATIONS, CONNECTED
+                Enterprise Freight &amp; Fleet Operations
               </div>
               <h1 className="hero-title">
-                Move freight forward
-                <br />
-                <span>with confidence.</span>
+                Move heavy freight <span>with precision and clarity.</span>
               </h1>
-            </div>
-            <div className="hero-copy-bottom">
               <p className="hero-description mb-4">
-                Connect your shipment with verified carriers, clear booking workflows, and delivery updates from pickup to arrival.
+                RouteFlow connects commercial shippers, verified logistics providers, and fleet drivers in one structured platform—from freight quotation and dispatch to proof of delivery.
               </p>
-              <div className="hero-actions d-flex flex-wrap gap-3">
-                <button className="btn btn-primary" onClick={handleBookCta}>
-                  <i className="bi bi-box-seam me-2" />Book a Freight Shipment
+              <div className="d-flex flex-wrap gap-3 mb-4">
+                <button type="button" className="btn btn-primary px-4 py-2" onClick={handleBookCta}>
+                  <i className="bi bi-box-seam me-2" />Book Transportation
                 </button>
-                <Link to="/track" className="btn btn-outline-primary">
-                  <i className="bi bi-radar me-2" />Track a Shipment
+                <Link to="/track" className="btn btn-outline-primary px-4 py-2">
+                  <i className="bi bi-radar me-2" />Track Shipment
                 </Link>
               </div>
-              <div className="d-flex flex-wrap gap-3 mt-4 small text-secondary">
-                <span><i className="bi bi-shield-check text-success me-1" />Verified provider network</span>
-                <span><i className="bi bi-radar text-primary me-1" />Shipment visibility</span>
-                <span><i className="bi bi-boxes text-primary me-1" />Commercial cargo</span>
+              <div className="d-flex flex-wrap gap-4 small text-muted">
+                <span><i className="bi bi-shield-check text-success me-1" />Admin-verified carriers</span>
+                <span><i className="bi bi-file-earmark-check text-primary me-1" />Digital POD receipts</span>
+                <span><i className="bi bi-broadcast text-warning me-1" />Live status updates</span>
+              </div>
+            </div>
+
+            <div className="col-lg-6">
+              <div className="hero-scroll-gallery">
+                <div className="hero-scroll-track" ref={heroTrackRef} onMouseEnter={pauseScroll} onMouseLeave={resumeScroll}>
+                  {HERO_IMAGES.map((img, idx) => (
+                    <div key={img.id} className="hero-scroll-item">
+                      <img
+                        src={img.src}
+                        alt={img.alt}
+                        className="hero-scroll-img"
+                        loading="lazy"
+                        onError={(e) => {
+                          e.target.src = 'https://images.unsplash.com/photo-1586427826811-9e97499b2aeb?w=1200&q=80';
+                        }}
+                      />
+                      <div className="hero-scroll-caption">{img.caption}</div>
+                    </div>
+                  ))}
+                </div>
+                <div className="hero-scroll-nav">
+                  {HERO_IMAGES.map((_, idx) => (
+                    <button
+                      key={idx}
+                      className={`hero-scroll-dot ${activeHeroIndex === idx ? 'active' : ''}`}
+                      onClick={() => setActiveHeroIndex(idx)}
+                      aria-label={`Image ${idx + 1}`}
+                    />
+                  ))}
+                </div>
+              </div>
+              <div className="mt-3 p-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2 small">
+                <span className="fw-semibold">
+                  <i className="bi bi-geo-alt-fill text-primary me-1" />
+                  National &amp; Regional Freight Corridors
+                </span>
+                <span className="text-muted">
+                  {stats?.activeProviders ?? 0} approved carrier networks
+                </span>
               </div>
             </div>
           </div>
         </div>
       </section>
 
+      {/* Quick Waybill Lookup */}
       <section id="shipment-tracking" className="tracking-callout" aria-label="Track a shipment">
         <div className="container">
           <div className="tracking-panel">
-            <div className="tracking-panel-copy">
-              <div className="fw-bold text-dark">Instant waybill lookup</div>
-              <div className="small text-muted">Follow your shipment with its RouteFlow tracking number.</div>
+            <div>
+              <div className="fw-bold">Instant Waybill Lookup</div>
+              <div className="small text-muted">Track any active or completed shipment with its RouteFlow ID.</div>
             </div>
             <form onSubmit={handleQuickTrack} className="tracking-panel-form">
               <div className="input-group">
-                <span className="input-group-text bg-white border-end-0 text-primary">
+                <span className="input-group-text border-end-0 text-primary">
                   <i className="bi bi-search" />
                 </span>
                 <input
                   type="text"
                   className="form-control border-start-0"
-                  placeholder="Enter your tracking ID or waybill"
+                  placeholder="Enter tracking ID (e.g. RF-...)"
                   aria-label="Shipment tracking ID"
                   value={trackInput}
                   onChange={(e) => setTrackInput(e.target.value)}
                   required
                 />
               </div>
-              <button type="submit" className="btn btn-primary">
-                Track live <i className="bi bi-arrow-right ms-1" />
+              <button type="submit" className="btn btn-primary px-4">
+                Track
               </button>
             </form>
           </div>
@@ -223,13 +334,13 @@ export default function LandingPage() {
         <div className="container">
           <div className="row g-3 text-center">
             {[
-              { label: 'Shipments processed', val: stats?.totalShipments ?? '—', icon: 'bi-box-seam text-primary' },
-              { label: 'Successful deliveries', val: stats?.deliveredShipments ?? '—', icon: 'bi-check2-circle text-success' },
-              { label: 'Verified providers', val: stats?.activeProviders ?? '—', icon: 'bi-building-check text-primary' },
-              { label: 'Vehicles and routes', val: stats ? (stats.totalVehicles ?? 0) + (stats.totalRoutes ?? 0) : '—', icon: 'bi-truck text-warning' },
+              { label: 'Shipments Processed', val: stats?.totalShipments ?? '—', icon: 'bi-box-seam text-primary' },
+              { label: 'Successful Deliveries', val: stats?.deliveredShipments ?? '—', icon: 'bi-check2-circle text-success' },
+              { label: 'Verified Providers', val: stats?.activeProviders ?? '—', icon: 'bi-building-check text-primary' },
+              { label: 'Vehicles & Routes', val: stats ? (stats.totalVehicles ?? 0) + (stats.totalRoutes ?? 0) : '—', icon: 'bi-truck text-warning' },
             ].map((s) => (
               <div className="col-6 col-md-3" key={s.label}>
-                <div className="public-stat-item d-flex flex-column align-items-center">
+                <div className="d-flex flex-column align-items-center">
                   <i className={`bi ${s.icon} fs-4 mb-1`} />
                   <StatValue value={s.val} />
                   <div className="text-muted small">{s.label}</div>
@@ -240,24 +351,25 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section id="quote-calculator" className="quote-estimator public-section section-soft">
+      {/* Freight Rate Estimator */}
+      <section id="quote-calculator" className="public-section section-soft">
         <div className="container">
           <div className="row align-items-center g-4 g-lg-5">
             <div className="col-lg-5">
-              <span className="section-eyebrow"><i className="bi bi-calculator" />Transparent freight pricing</span>
-              <h2 className="fw-bold mb-3">Get a quick standard-freight estimate.</h2>
+              <span className="section-eyebrow"><i className="bi bi-calculator" />Freight Estimator</span>
+              <h2 className="fw-bold mb-3">Preview standard freight rates from approved carriers.</h2>
               <p className="text-muted mb-4">
-                Preview a weight-based estimate using a verified provider&apos;s published base rate. Final pricing is confirmed during booking and can vary by service and shipment details.
+                Estimate weight-based base pricing using published provider rates, or request a custom freight quotation inside the Customer Portal.
               </p>
-              <button className="btn btn-primary" onClick={handleBookCta}>
-                Continue to booking <i className="bi bi-arrow-up-right ms-1" />
+              <button type="button" className="btn btn-primary" onClick={handleBookCta}>
+                Continue to Booking <i className="bi bi-arrow-right ms-1" />
               </button>
             </div>
             <div className="col-lg-7">
               <div className="quote-calculator-card">
                 <div className="quote-calculator-fields">
                   <div>
-                    <label className="form-label small fw-semibold" htmlFor="quote-provider">Verified provider</label>
+                    <label className="form-label" htmlFor="quote-provider">Verified Provider</label>
                     <select
                       id="quote-provider"
                       className="form-select"
@@ -265,7 +377,7 @@ export default function LandingPage() {
                       onChange={(event) => setQuoteProviderId(event.target.value)}
                       disabled={providersLoading || providers.length === 0}
                     >
-                      {providersLoading && <option value="">Loading provider rates…</option>}
+                      {providersLoading && <option value="">Loading provider rates...</option>}
                       {!providersLoading && providers.length === 0 && (
                         <option value="">{providerError ? 'Provider rates unavailable' : 'No verified providers available'}</option>
                       )}
@@ -275,7 +387,7 @@ export default function LandingPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="form-label small fw-semibold" htmlFor="quote-weight">Cargo weight</label>
+                    <label className="form-label" htmlFor="quote-weight">Cargo Weight</label>
                     <div className="input-group">
                       <input
                         id="quote-weight"
@@ -292,17 +404,17 @@ export default function LandingPage() {
                 </div>
                 <div className="quote-calculator-result">
                   <div>
-                    <div className="quote-result-label">Estimated base freight</div>
+                    <div className="quote-result-label">Estimated Base Freight</div>
                     <div className="quote-result-note">
                       {providersLoading
-                        ? 'Loading current provider rates…'
+                        ? 'Loading current provider rates...'
                         : providerError
-                          ? providerError
-                          : quoteProvider
-                            ? quoteEstimate === null
-                              ? 'Enter a cargo weight of at least 0.5 kg.'
-                              : `₹${quoteProvider.baseRatePerKg || 45} per kg · ${quoteProvider.companyName}`
-                            : 'No verified provider rates are currently available.'}
+                        ? providerError
+                        : quoteProvider
+                        ? quoteEstimate === null
+                          ? 'Enter a cargo weight of at least 0.5 kg.'
+                          : `₹${quoteProvider.baseRatePerKg || 45} per kg · ${quoteProvider.companyName}`
+                        : 'No verified provider rates are currently available.'}
                     </div>
                   </div>
                   <strong>{quoteEstimate === null ? '—' : `₹${quoteEstimate.toLocaleString('en-IN')}`}</strong>
@@ -313,24 +425,31 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Services Section */}
-      <section id="services" className="public-section bg-white">
+      {/* Transportation Services with Real Photography */}
+      <section id="services" className="public-section">
         <div className="container">
           <div className="text-center mx-auto mb-5" style={{ maxWidth: 660 }}>
-            <span className="section-eyebrow"><i className="bi bi-grid-1x2" />Specialized logistics capabilities</span>
-            <h2 className="fw-bold mb-2">Freight and fleet operations, all in one place.</h2>
-            <p className="text-muted">From everyday consignments to commercial cargo, manage bookings, verified carriers, routes, and delivery updates in one platform.</p>
+            <span className="section-eyebrow"><i className="bi bi-grid-1x2" />Transportation Services</span>
+            <h2 className="fw-bold mb-2">Built for Commercial Freight &amp; Fleet Operations</h2>
+            <p className="text-muted">Manage linehaul trucking, warehouse staging, and last-mile delivery from one platform.</p>
           </div>
 
           <div className="row g-4">
             {SERVICES.map((srv) => (
-              <div className="col-md-6 col-lg-4" key={srv.title}>
-                <div className="service-card">
-                  <div className={`service-icon-box ${srv.color}`}>
-                    <i className={`bi ${srv.icon}`} />
+              <div className="col-md-4" key={srv.title}>
+                <div className="rf-card overflow-hidden h-100 d-flex flex-column">
+                  <ImageWithFallback
+                    src={srv.image}
+                    alt={srv.alt}
+                    aspectClass="rf-aspect-16x9"
+                  />
+                  <div className="p-4 flex-grow-1">
+                    <div className="d-flex align-items-center gap-2 mb-2">
+                      <i className={`bi ${srv.icon} text-primary fs-5`} />
+                      <h5 className="fw-bold mb-0">{srv.title}</h5>
+                    </div>
+                    <p className="text-muted small mb-0">{srv.desc}</p>
                   </div>
-                  <h5 className="fw-bold mb-2">{srv.title}</h5>
-                  <p className="text-muted small mb-0">{srv.desc}</p>
                 </div>
               </div>
             ))}
@@ -338,29 +457,56 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Why Choose RouteFlow & About Us */}
-      <section id="roles" className="public-section section-soft">
+      {/* Vehicle Categories */}
+      <section id="vehicle-categories" className="public-section section-soft">
         <div className="container">
-          <div className="row align-items-center g-5">
+          <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+              <span className="section-eyebrow"><i className="bi bi-truck" />Vehicle Categories</span>
+              <h2 className="fw-bold mb-1">Right Equipment for Every Load</h2>
+              <p className="text-muted mb-0">Approved fleet operators maintain diverse commercial vehicles ready for dispatch.</p>
+            </div>
+            <Link to="/register" className="btn btn-outline-primary btn-sm">Request Freight Quote</Link>
+          </div>
+
+          <div className="row g-4">
+            {VEHICLE_CATEGORIES.map((v) => (
+              <div className="col-sm-6 col-lg-3" key={v.title}>
+                <div className="vehicle-category-card overflow-hidden d-flex flex-column">
+                  <ImageWithFallback src={v.image} alt={v.alt} aspectClass="rf-aspect-4x3" />
+                  <div className="p-3 flex-grow-1 d-flex flex-column justify-content-between">
+                    <div>
+                      <span className="badge bg-primary-subtle text-primary mb-2">{v.capacity}</span>
+                      <h6 className="fw-bold mb-1">{v.title}</h6>
+                      <p className="text-muted small mb-0">{v.useCase}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* How It Works & Operations Photography */}
+      <section id="how-it-works" className="public-section">
+        <div className="container">
+          <div className="row g-5 align-items-center mb-5">
             <div className="col-lg-6">
-              <span className="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mb-2">About RouteFlow</span>
-              <h2 className="fw-bold mb-3">Why Businesses &amp; Carriers Choose RouteFlow</h2>
-              <p className="text-muted mb-4">
-                Modern supply chains cannot rely on spreadsheets and disconnected phone updates. RouteFlow brings shippers, logistics companies, and platform governance onto one transparent SaaS workspace.
-              </p>
-              <div className="d-grid gap-3">
+              <span className="section-eyebrow"><i className="bi bi-diagram-3" />How RouteFlow Works</span>
+              <h2 className="fw-bold mb-3">Four Structured Steps from Booking to Proof of Delivery</h2>
+              <div className="d-grid gap-3 mt-4">
                 {[
-                  ['Role-Segregated Portals', 'Dedicated dashboards and permissions for Customers, Logistics Providers, and Platform Administrators.'],
-                  ['Verified Carrier Onboarding', 'Providers undergo admin approval before accepting live customer bookings.'],
-                  ['Real-Time Operational Audit', 'Every pickup, transit checkpoint, driver assignment, and delivery is logged chronologically.'],
-                ].map(([title, text]) => (
-                  <div key={title} className="feature-row d-flex gap-3 align-items-start bg-white p-3">
-                    <span className="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center flex-shrink-0" style={{ width: 32, height: 32 }}>
-                      <i className="bi bi-check-lg" />
-                    </span>
+                  ['01', 'Request Quote or Book Shipment', 'Customers enter pickup/drop locations, cargo weight, and pick an approved logistics provider.'],
+                  ['02', 'Provider Accepts & Dispatches Fleet', 'Approved providers assign drivers, vehicles, and routes—or use smart auto-assignment.'],
+                  ['03', 'Driver Executes & Updates Transit', 'Assigned drivers confirm pickup, start trips, and post live location milestones via mobile portal.'],
+                  ['04', 'Verified Delivery Proof & Analytics', 'Customers and admins inspect signed POD documents and real-time completion metrics.'],
+                ].map(([num, title, desc]) => (
+                  <div className="feature-row p-3 d-flex gap-3 align-items-start" key={num}>
+                    <span className="badge bg-primary rounded-2 px-2 py-2">{num}</span>
                     <div>
                       <h6 className="fw-bold mb-1">{title}</h6>
-                      <p className="text-muted small mb-0">{text}</p>
+                      <p className="text-muted small mb-0">{desc}</p>
                     </div>
                   </div>
                 ))}
@@ -368,40 +514,85 @@ export default function LandingPage() {
             </div>
 
             <div className="col-lg-6">
-              <div id="active-lanes" className="rf-card p-4">
-                <div className="d-flex justify-content-between align-items-center mb-3">
-                  <h5 className="fw-bold mb-0">Approved Network Carriers</h5>
-                  <span className={`badge ${providerError ? 'bg-warning-subtle text-warning-emphasis' : 'bg-success-subtle text-success'}`}>
-                    {providersLoading ? 'Loading' : providerError ? 'Unavailable' : `${providers.length} Active`}
-                  </span>
-                </div>
-                {providers.length === 0 ? (
-                  <div className="text-center py-4 text-muted small">
-                    <i className="bi bi-building d-block fs-2 mb-2 opacity-50" />
-                    {providersLoading
-                      ? 'Loading approved logistics providers…'
-                      : providerError || 'Logistics providers approved by platform admins appear here for direct booking.'}
+              <div className="row g-3">
+                <div className="col-6">
+                  <div className="rf-card overflow-hidden">
+                    <ImageWithFallback src="/images/packaging/pallets-packaging.webp" alt="Commercial shipping cartons staged on pallets" aspectClass="rf-aspect-4x3" />
+                    <div className="p-2 px-3 small fw-semibold">Pallet &amp; Parcel Staging</div>
                   </div>
-                ) : (
-                  <div className="d-grid gap-2">
-                    {providers.slice(0, 4).map((p) => (
-                      <div key={p._id} className="p-3 rounded-3 bg-light d-flex justify-content-between align-items-center">
-                        <div>
-                          <div className="fw-semibold">{p.companyName}</div>
-                          <small className="text-muted">
-                            {p.city || 'Regional'}{p.state ? `, ${p.state}` : ''} &bull; {(p.serviceTypes || []).join(', ')}
-                          </small>
+                </div>
+                <div className="col-6">
+                  <div className="rf-card overflow-hidden">
+                    <ImageWithFallback src="/images/loading/unloading-operations.webp" alt="Courier unloading boxes from commercial delivery vehicle" aspectClass="rf-aspect-4x3" />
+                    <div className="p-2 px-3 small fw-semibold">Dock Unloading</div>
+                  </div>
+                </div>
+                <div className="col-12">
+                  <div className="rf-card overflow-hidden">
+                    <ImageWithFallback src="/images/banners/freight-corridor.webp" alt="Commercial freight convoy moving along multi-lane logistics corridor" aspectClass="rf-aspect-16x9" />
+                    <div className="p-2 px-3 small fw-semibold d-flex justify-content-between">
+                      <span>Interstate Freight Transit</span>
+                      <span className="text-muted">End-to-end milestone tracking</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Trust, Verification & Active Providers */}
+          <div id="roles" className="row g-4 align-items-stretch">
+            <div className="col-lg-5">
+              <div className="rf-card overflow-hidden h-100 d-flex flex-column">
+                <ImageWithFallback src="/images/drivers/delivery-driver.webp" alt="Professional delivery driver handling parcel boxes beside fleet vehicle" aspectClass="rf-aspect-16x9" />
+                <div className="p-4 flex-grow-1">
+                  <span className="section-eyebrow"><i className="bi bi-shield-check" />Trust &amp; Verification</span>
+                  <h5 className="fw-bold mb-2">Verified Carriers &amp; Licensed Drivers</h5>
+                  <p className="text-muted small mb-3">
+                    Every logistics provider undergoes manual admin verification before accessing operational bookings, ensuring license compliance and fleet accountability.
+                  </p>
+                  <div className="d-flex flex-wrap gap-2">
+                    <Link to="/register?role=provider" className="btn btn-primary btn-sm">Apply as Provider</Link>
+                    <Link to="/login?role=driver" className="btn btn-outline-secondary btn-sm">Driver Portal</Link>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="col-lg-7">
+              <div id="active-lanes" className="rf-card p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                  <div className="d-flex justify-content-between align-items-center mb-3">
+                    <h5 className="fw-bold mb-0">Approved Network Carriers</h5>
+                    <span className={`badge ${providerError ? 'bg-warning-subtle text-warning-emphasis' : 'bg-success-subtle text-success'}`}>
+                      {providersLoading ? 'Loading' : providerError ? 'Unavailable' : `${providers.length} Active`}
+                    </span>
+                  </div>
+                  {providers.length === 0 ? (
+                    <div className="empty-state py-4">
+                      <i className="bi bi-building" />
+                      {providersLoading ? 'Loading approved logistics providers...' : providerError || 'Approved providers appear here for direct booking.'}
+                    </div>
+                  ) : (
+                    <div className="d-grid gap-2">
+                      {providers.slice(0, 4).map((p) => (
+                        <div key={p._id} className="p-3 rounded border d-flex justify-content-between align-items-center" style={{ background: 'var(--color-surface-subtle)' }}>
+                          <div>
+                            <div className="fw-semibold">{p.companyName}</div>
+                            <small className="text-muted">
+                              {p.city || 'Regional'}{p.state ? `, ${p.state}` : ''} &bull; {(p.serviceTypes || []).join(', ')}
+                            </small>
+                          </div>
+                          <span className="badge bg-primary-subtle text-primary">₹{p.baseRatePerKg}/kg</span>
                         </div>
-                        <span className="badge bg-primary-subtle text-primary">₹{p.baseRatePerKg}/kg</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                <div className="mt-3 pt-3 border-top d-flex justify-content-between align-items-center">
-                  <span className="small text-muted">Want to list your fleet?</span>
-                  <Link to="/register?role=provider" className="btn btn-sm btn-outline-primary fw-semibold">
-                    Apply as Provider
-                  </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="mt-3 pt-3 border-top d-flex justify-content-between align-items-center flex-wrap gap-2">
+                  <span className="small text-muted">Ready to ship commercial cargo?</span>
+                  <Link to="/register" className="btn btn-sm btn-outline-primary">Create Customer Account</Link>
                 </div>
               </div>
             </div>
@@ -409,89 +600,21 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* How It Works */}
-      <section id="how-it-works" className="public-section bg-white">
-        <div className="container">
-          <div className="text-center mx-auto mb-5" style={{ maxWidth: 640 }}>
-            <span className="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mb-2">How It Works</span>
-            <h2 className="fw-bold mb-2">From Booking to Proof of Delivery</h2>
-            <p className="text-muted">A clear four-step operational workflow designed for reliability.</p>
-          </div>
-
-          <div className="row g-4">
-            {[
-              { step: '01', icon: 'bi-pencil-square', title: 'Book & Select Carrier', desc: 'Customers enter pickup/drop addresses, cargo weight, and pick an approved logistics provider.' },
-              { step: '02', icon: 'bi-check2-square', title: 'Provider Accepts & Assigns', desc: 'The provider reviews the request, accepts it, and assigns an available driver, vehicle, and route.' },
-              { step: '03', icon: 'bi-truck', title: 'Live Transit Milestones', desc: 'Drivers & dispatchers update status from Picked Up to In Transit and Out for Delivery.' },
-              { step: '04', icon: 'bi-house-check', title: 'Delivered & Analyzed', desc: 'Customers verify delivery on the live timeline while providers & admins track KPIs.' },
-            ].map((item) => (
-              <div className="col-sm-6 col-lg-3" key={item.step}>
-                <div className="service-card text-center">
-                  <div className="text-primary fw-bold small mb-2">STEP {item.step}</div>
-                  <div className="service-icon-box bg-primary-subtle text-primary mx-auto">
-                    <i className={`bi ${item.icon}`} />
-                  </div>
-                  <h6 className="fw-bold mb-2">{item.title}</h6>
-                  <p className="text-muted small mb-0">{item.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Customer vs Provider Benefits */}
-          <div className="row g-4 mt-4">
-            <div className="col-lg-6">
-              <div className="rf-card p-4 h-100 border-primary border-opacity-25">
-                <div className="d-flex align-items-center gap-2 mb-3">
-                  <i className="bi bi-person-check-fill text-primary fs-4" />
-                  <h5 className="fw-bold mb-0">Customer Benefits</h5>
-                </div>
-                <ul className="list-unstyled d-grid gap-2 text-muted small mb-4">
-                  <li><i className="bi bi-check-circle-fill text-success me-2" />Instant rate estimation across approved carriers</li>
-                  <li><i className="bi bi-check-circle-fill text-success me-2" />Saved address book for fast repeat dispatches</li>
-                  <li><i className="bi bi-check-circle-fill text-success me-2" />Real-time milestone timeline &amp; public tracking link</li>
-                  <li><i className="bi bi-check-circle-fill text-success me-2" />Integrated support ticketing linked to shipments</li>
-                </ul>
-                <Link to="/register" className="btn btn-primary btn-sm">Start Shipping as Customer</Link>
-              </div>
-            </div>
-
-            <div className="col-lg-6">
-              <div className="rf-card p-4 h-100 border-dark border-opacity-10">
-                <div className="d-flex align-items-center gap-2 mb-3">
-                  <i className="bi bi-truck-front-fill text-dark fs-4" />
-                  <h5 className="fw-bold mb-0">Logistics Provider Benefits</h5>
-                </div>
-                <ul className="list-unstyled d-grid gap-2 text-muted small mb-4">
-                  <li><i className="bi bi-check-circle-fill text-primary me-2" />Centralized queue of incoming shipment requests</li>
-                  <li><i className="bi bi-check-circle-fill text-primary me-2" />Full driver, vehicle, and route management suite</li>
-                  <li><i className="bi bi-check-circle-fill text-primary me-2" />One-click dispatch assignment and status updates</li>
-                  <li><i className="bi bi-check-circle-fill text-primary me-2" />Performance analytics, revenue estimates &amp; SLA tracking</li>
-                </ul>
-                <Link to="/register?role=provider" className="btn btn-outline-dark btn-sm">Register Your Fleet</Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Testimonials (Clearly identified sample stories) */}
+      {/* Sample Customer & Partner Stories */}
       <section className="public-section section-soft">
         <div className="container">
           <div className="text-center mx-auto mb-5" style={{ maxWidth: 640 }}>
-            <span className="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-2 mb-2">
-              Sample Customer &amp; Partner Stories
-            </span>
+            <span className="section-eyebrow">Sample Customer &amp; Partner Stories</span>
             <h2 className="fw-bold mb-2">Built for Growing Logistics Teams</h2>
-            <p className="text-muted small">Illustrative scenarios showing how shippers and carriers use RouteFlow workflows.</p>
+            <p className="text-muted small">Illustrative scenarios showing how shippers, carriers, and drivers collaborate on RouteFlow.</p>
           </div>
           <div className="row g-4">
             {SAMPLE_TESTIMONIALS.map((t) => (
               <div className="col-md-4" key={t.author}>
                 <div className="testimonial-card d-flex flex-column justify-content-between">
-                  <p className="text-secondary small fst-italic mb-4">"{t.quote}"</p>
+                  <p className="text-muted small fst-italic mb-4">"{t.quote}"</p>
                   <div>
-                    <div className="fw-bold small text-dark">{t.author}</div>
+                    <div className="fw-bold small">{t.author}</div>
                     <div className="text-muted" style={{ fontSize: '0.75rem' }}>{t.role}</div>
                   </div>
                 </div>
@@ -502,16 +625,16 @@ export default function LandingPage() {
       </section>
 
       {/* FAQ Section */}
-      <section id="faq" className="public-section bg-white">
+      <section id="faq" className="public-section">
         <div className="container" style={{ maxWidth: 820 }}>
           <div className="text-center mb-5">
-            <span className="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mb-2">FAQ</span>
+            <span className="section-eyebrow">FAQ</span>
             <h2 className="fw-bold">Frequently Asked Questions</h2>
           </div>
 
           <div className="accordion" id="rfFaq">
             {FAQS.slice(0, 4).map((item, idx) => (
-              <div className="accordion-item border rounded-3 mb-3 overflow-hidden" key={item.id}>
+              <div className="accordion-item border rounded mb-3 overflow-hidden" key={item.id}>
                 <h2 className="accordion-header">
                   <button
                     className={`accordion-button fw-semibold ${activeFaq === idx ? '' : 'collapsed'}`}
@@ -527,33 +650,30 @@ export default function LandingPage() {
               </div>
             ))}
           </div>
-          <div className="text-center mt-4">
-            <Link to="/faq" className="btn btn-outline-primary px-4">
-              Explore all FAQs <i className="bi bi-arrow-right ms-2" />
+          <div className="text-center mt-3">
+            <Link to="/faq" className="btn btn-outline-primary btn-sm px-4">
+              Explore all FAQs <i className="bi bi-arrow-right ms-1" />
             </Link>
           </div>
         </div>
       </section>
 
-      {/* Contact Us Section */}
+      {/* Contact Section */}
       <section id="contact" className="public-section section-soft">
         <div className="container">
           <div className="row g-5 align-items-center">
             <div className="col-lg-5">
-              <span className="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mb-2">Contact Us</span>
+              <span className="section-eyebrow">Contact Operations</span>
               <h2 className="fw-bold mb-3">Talk With Our Logistics Team</h2>
               <p className="text-muted mb-4">
                 Have questions about enterprise freight, onboarding your carrier fleet, or platform capabilities? Send us a message directly.
               </p>
-              <div className="d-grid gap-3 small">
-                <div className="d-flex align-items-center gap-3">
-                  <span className="stat-icon bg-primary-subtle text-primary"><i className="bi bi-envelope" /></span>
-                  <div><div className="fw-semibold">Email</div><div className="text-muted">{stats?.supportEmail || 'support@routeflow.io'}</div></div>
-                </div>
-                <div className="d-flex align-items-center gap-3">
-                  <span className="stat-icon bg-success-subtle text-success"><i className="bi bi-telephone" /></span>
-                  <div><div className="fw-semibold">Phone</div><div className="text-muted">{stats?.supportPhone || '+91 800-555-0199'}</div></div>
-                </div>
+              <div className="rf-card overflow-hidden mb-4">
+                <ImageWithFallback src="/images/cargo/industrial-cargo.webp" alt="Commercial cargo transport moving along freight route" aspectClass="rf-aspect-16x9" />
+              </div>
+              <div className="d-grid gap-2 small">
+                <div><i className="bi bi-envelope text-primary me-2" />{stats?.supportEmail || 'support@routeflow.io'}</div>
+                <div><i className="bi bi-telephone text-primary me-2" />{stats?.supportPhone || '+91 800-555-0199'}</div>
               </div>
             </div>
 
@@ -568,31 +688,31 @@ export default function LandingPage() {
                 <form onSubmit={handleContactSubmit}>
                   <div className="row g-3">
                     <div className="col-md-6">
-                      <label className="form-label small fw-semibold">Full Name *</label>
+                      <label className="form-label">Full Name *</label>
                       <input className="form-control" value={contactForm.name} onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })} required />
                     </div>
                     <div className="col-md-6">
-                      <label className="form-label small fw-semibold">Email *</label>
+                      <label className="form-label">Email *</label>
                       <input type="email" className="form-control" value={contactForm.email} onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })} required />
                     </div>
                     <div className="col-md-6">
-                      <label className="form-label small fw-semibold">Phone</label>
+                      <label className="form-label">Phone</label>
                       <input className="form-control" value={contactForm.phone} onChange={(e) => setContactForm({ ...contactForm, phone: e.target.value })} />
                     </div>
                     <div className="col-md-6">
-                      <label className="form-label small fw-semibold">Company</label>
+                      <label className="form-label">Company</label>
                       <input className="form-control" value={contactForm.company} onChange={(e) => setContactForm({ ...contactForm, company: e.target.value })} />
                     </div>
                     <div className="col-12">
-                      <label className="form-label small fw-semibold">Subject *</label>
+                      <label className="form-label">Subject *</label>
                       <input className="form-control" value={contactForm.subject} onChange={(e) => setContactForm({ ...contactForm, subject: e.target.value })} required />
                     </div>
                     <div className="col-12">
-                      <label className="form-label small fw-semibold">Message *</label>
+                      <label className="form-label">Message *</label>
                       <textarea className="form-control" rows={3} value={contactForm.message} onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })} required />
                     </div>
                     <div className="col-12">
-                      <button type="submit" className="btn btn-primary px-4 fw-semibold" disabled={sendingContact}>
+                      <button type="submit" className="btn btn-primary px-4" disabled={sendingContact}>
                         {sendingContact ? 'Sending...' : 'Send Message'}
                       </button>
                     </div>

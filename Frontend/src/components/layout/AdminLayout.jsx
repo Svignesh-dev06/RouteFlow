@@ -16,6 +16,7 @@ const ADMIN_NAV = [
   { to: '/admin/analytics', icon: 'bi-bar-chart-line', label: 'Analytics' },
   { to: '/admin/reports', icon: 'bi-file-earmark-spreadsheet', label: 'Reports & Support' },
   { to: '/admin/settings', icon: 'bi-sliders', label: 'Platform Settings' },
+  { to: '/admin/appearance', icon: 'bi-palette', label: 'Appearance' },
 ];
 
 const TITLES = {
@@ -30,6 +31,7 @@ const TITLES = {
   '/admin/analytics': 'Platform Analytics',
   '/admin/reports': 'Reports, Tickets & Inquiries',
   '/admin/settings': 'Platform Settings',
+  '/admin/appearance': 'Appearance',
 };
 
 export default function AdminLayout() {
@@ -43,7 +45,7 @@ export default function AdminLayout() {
       searchPlaceholder="Search shipments..."
       onSearchSubmit={(q) => navigate(`/admin/shipments?q=${encodeURIComponent(q)}`)}
       profilePath="/admin/settings"
-      settingsPath="/admin/settings"
+      settingsPath="/admin/appearance"
     />
   );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { bookShipment, getAvailableProviders, getMyAddresses } from '../../services/customerPortalService';
 import Loader from '../../components/common/Loader';
 import errorMessage from '../../services/errorMessage';
@@ -12,6 +12,8 @@ const SERVICE_TYPES = [
 ];
 
 export default function BookShipment() {
+  const [searchParams] = useSearchParams();
+  const initialProvider = searchParams.get('provider') || '';
   const navigate = useNavigate();
   const [providers, setProviders] = useState([]);
   const [pricing, setPricing] = useState({ standardRatePerKg: 45, expressMultiplier: 1.5, freightMultiplier: 1.25, coldChainMultiplier: 1.8 });
@@ -32,7 +34,7 @@ export default function BookShipment() {
     weightKg: 5,
     dimensions: '',
     scheduledDate: new Date().toISOString().substring(0, 10),
-    providerId: '',
+    providerId: initialProvider,
     description: '',
   });
 
@@ -159,8 +161,8 @@ export default function BookShipment() {
                     <button
                       type="button"
                       onClick={() => setForm({ ...form, serviceType: s.id })}
-                      className={`btn w-100 text-start p-3 rounded-3 border h-100 ${
-                        form.serviceType === s.id ? 'btn-primary text-white' : 'btn-light text-dark'
+                      className={`btn w-100 text-start p-3 rounded border h-100 ${
+                        form.serviceType === s.id ? 'btn-primary' : 'btn-outline-secondary'
                       }`}
                     >
                       <i className={`bi ${s.icon} fs-5 d-block mb-1`} />
@@ -206,7 +208,7 @@ export default function BookShipment() {
               <p className="text-muted small mb-3">Select an approved carrier below, or leave unassigned to broadcast to the RouteFlow carrier network.</p>
 
               <div className="d-grid gap-2">
-                <label className={`p-3 rounded-3 border d-flex justify-content-between align-items-center ${form.providerId === '' ? 'border-primary bg-primary-subtle bg-opacity-25' : 'bg-light'}`} style={{ cursor: 'pointer' }}>
+                <label className={`p-3 rounded border d-flex justify-content-between align-items-center ${form.providerId === '' ? 'border-primary bg-primary-subtle bg-opacity-25' : ''}`} style={{ cursor: 'pointer' }}>
                   <div className="d-flex align-items-center gap-3">
                     <input type="radio" name="provider" checked={form.providerId === ''} onChange={() => setForm({ ...form, providerId: '' })} />
                     <div>
@@ -222,8 +224,8 @@ export default function BookShipment() {
                   return (
                     <label
                       key={p._id}
-                      className={`p-3 rounded-3 border d-flex justify-content-between align-items-center flex-wrap gap-2 ${
-                        form.providerId === p._id ? 'border-primary bg-primary-subtle bg-opacity-25' : 'bg-white'
+                      className={`p-3 rounded border d-flex justify-content-between align-items-center flex-wrap gap-2 ${
+                        form.providerId === p._id ? 'border-primary bg-primary-subtle bg-opacity-25' : ''
                       }`}
                       style={{ cursor: 'pointer' }}
                     >

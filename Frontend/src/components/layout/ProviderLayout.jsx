@@ -5,33 +5,37 @@ import { useAuth } from '../../context/useAuth';
 
 const PROVIDER_NAV = [
   { to: '/provider/dashboard', icon: 'bi-speedometer2', label: 'Dashboard' },
-  { section: 'Operations' },
-  { to: '/provider/requests', icon: 'bi-inbox', label: 'Shipment Requests' },
-  { to: '/provider/shipments', icon: 'bi-box-seam', label: 'Assigned Shipments' },
+  { section: 'Orders & Quotations' },
+  { to: '/provider/requests', icon: 'bi-inbox', label: 'Booking Requests' },
+  { to: '/provider/quotations', icon: 'bi-file-earmark-ruled', label: 'Quotations' },
+  { to: '/provider/shipments', icon: 'bi-box-seam', label: 'Active Shipments' },
   { to: '/provider/history', icon: 'bi-clock-history', label: 'Shipment History' },
   { to: '/provider/live-tracking', icon: 'bi-map', label: 'Live Tracking' },
-  { to: '/provider/routes', icon: 'bi-signpost-split', label: 'Routes' },
   { section: 'Fleet Management' },
-  { to: '/provider/drivers', icon: 'bi-person-vcard', label: 'Drivers' },
   { to: '/provider/vehicles', icon: 'bi-truck', label: 'Vehicles' },
+  { to: '/provider/drivers', icon: 'bi-person-vcard', label: 'Drivers' },
+  { to: '/provider/routes', icon: 'bi-signpost-split', label: 'Routes' },
   { section: 'Insights & Company' },
   { to: '/provider/analytics', icon: 'bi-graph-up-arrow', label: 'Analytics' },
   { to: '/provider/profile', icon: 'bi-building', label: 'Company Profile' },
   { to: '/provider/settings', icon: 'bi-gear', label: 'Settings' },
+  { to: '/provider/appearance', icon: 'bi-palette', label: 'Appearance' },
 ];
 
 const TITLES = {
   '/provider/dashboard': 'Provider Dashboard',
-  '/provider/requests': 'Incoming Shipment Requests',
-  '/provider/shipments': 'Assigned Shipments',
+  '/provider/requests': 'Booking Requests',
+  '/provider/quotations': 'Quotation Management',
+  '/provider/shipments': 'Active Shipments',
   '/provider/history': 'Shipment History',
   '/provider/live-tracking': 'Live Shipment Tracking',
-  '/provider/drivers': 'Fleet Drivers',
-  '/provider/vehicles': 'Fleet Vehicles',
-  '/provider/routes': 'Logistics Routes',
+  '/provider/drivers': 'Driver Management',
+  '/provider/vehicles': 'Vehicle Management',
+  '/provider/routes': 'Route Management',
   '/provider/analytics': 'Delivery Analytics',
-  '/provider/profile': 'Provider Profile',
+  '/provider/profile': 'Company Profile',
   '/provider/settings': 'Provider Settings',
+  '/provider/appearance': 'Appearance',
 };
 
 export default function ProviderLayout() {
@@ -54,7 +58,7 @@ export default function ProviderLayout() {
       searchPlaceholder="Search shipment ID..."
       onSearchSubmit={(q) => navigate(`/provider/shipments?q=${encodeURIComponent(q)}`)}
       profilePath="/provider/profile"
-      settingsPath="/provider/settings"
+      settingsPath="/provider/appearance"
     >
       {!isApproved && !allowWithoutApproval ? (
         <div className="rf-card p-4 p-md-5 text-center mx-auto" style={{ maxWidth: 680 }}>

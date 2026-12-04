@@ -23,7 +23,7 @@ export function ShipmentTrendChart({ data = [], height = 220, primaryLabel = 'To
     <div className="position-relative">
       <div className="d-flex justify-content-end gap-3 mb-2 small">
         <span className="d-inline-flex align-items-center gap-1 text-muted">
-          <span className="rounded-1 d-inline-block" style={{ width: 10, height: 10, background: 'var(--primary)' }} />
+          <span className="rounded-1 d-inline-block" style={{ width: 10, height: 10, background: 'var(--color-primary)' }} />
           {primaryLabel}
         </span>
         <span className="d-inline-flex align-items-center gap-1 text-muted">
@@ -38,8 +38,8 @@ export function ShipmentTrendChart({ data = [], height = 220, primaryLabel = 'To
           const val = Math.round(maxVal * t);
           return (
             <g key={t}>
-              <line x1={padL} y1={y} x2={w - padR} y2={y} stroke="#eef2f7" strokeWidth="1" />
-              <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="10" fill="#94a3b8">
+              <line x1={padL} y1={y} x2={w - padR} y2={y} stroke="var(--color-border)" strokeWidth="1" />
+              <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="10" fill="var(--color-muted)">
                 {val}
               </text>
             </g>
@@ -65,18 +65,18 @@ export function ShipmentTrendChart({ data = [], height = 220, primaryLabel = 'To
                 y={padT + chartH - totalH}
                 width={barW}
                 height={Math.max(totalH, 2)}
-                rx="4"
-                fill={hovered?.idx === idx ? 'var(--primary-dark)' : 'var(--primary)'}
+                rx="3"
+                fill={hovered?.idx === idx ? 'var(--primary-dark)' : 'var(--color-primary)'}
               />
               <rect
                 x={cx + 2}
                 y={padT + chartH - delH}
                 width={barW}
                 height={Math.max(delH, 2)}
-                rx="4"
+                rx="3"
                 fill={hovered?.idx === idx ? '#059669' : '#10b981'}
               />
-              <text x={cx} y={h - 10} textAnchor="middle" fontSize="11" fill="#64748b" fontWeight="500">
+              <text x={cx} y={h - 10} textAnchor="middle" fontSize="11" fill="var(--color-muted)" fontWeight="500">
                 {item.month}
               </text>
             </g>
@@ -86,8 +86,13 @@ export function ShipmentTrendChart({ data = [], height = 220, primaryLabel = 'To
 
       {hovered && (
         <div
-          className="position-absolute top-0 start-0 bg-dark text-white rounded-3 px-3 py-2 small shadow-sm"
-          style={{ pointerEvents: 'none', fontSize: '0.78rem' }}
+          className="position-absolute top-0 start-0 border rounded px-3 py-2 small"
+          style={{
+            pointerEvents: 'none',
+            fontSize: '0.78rem',
+            background: 'var(--color-surface)',
+            color: 'var(--color-text)',
+          }}
         >
           <strong>{hovered.item.month}</strong>: {hovered.totalVal} total, {hovered.delVal} delivered
         </div>
@@ -98,8 +103,8 @@ export function ShipmentTrendChart({ data = [], height = 220, primaryLabel = 'To
 
 export function DonutBreakdownChart({ items = [], centerLabel = 'Total' }) {
   const total = items.reduce((s, i) => s + (i.value || 0), 0);
-  const size = 160;
-  const stroke = 20;
+  const size = 156;
+  const stroke = 18;
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
 
@@ -124,7 +129,7 @@ export function DonutBreakdownChart({ items = [], centerLabel = 'Total' }) {
     <div className="d-flex flex-column flex-sm-row align-items-center gap-4">
       <div className="position-relative d-flex align-items-center justify-content-center" style={{ width: size, height: size, flexShrink: 0 }}>
         <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ transform: 'rotate(-90deg)' }}>
-          <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="var(--surface-blue)" strokeWidth={stroke} />
+          <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="var(--color-border)" strokeWidth={stroke} />
           {total > 0 &&
             segments.map((seg) => (
               <circle
@@ -141,7 +146,7 @@ export function DonutBreakdownChart({ items = [], centerLabel = 'Total' }) {
             ))}
         </svg>
         <div className="position-absolute text-center">
-          <div className="fs-4 fw-bold text-dark lh-1">{total}</div>
+          <div className="fs-4 fw-bold lh-1">{total}</div>
           <small className="text-muted" style={{ fontSize: '0.72rem' }}>{centerLabel}</small>
         </div>
       </div>
@@ -151,11 +156,11 @@ export function DonutBreakdownChart({ items = [], centerLabel = 'Total' }) {
           const pct = total > 0 ? Math.round((item.value / total) * 100) : 0;
           return (
             <div key={item.label} className="d-flex justify-content-between align-items-center mb-2 small">
-              <span className="d-flex align-items-center gap-2 text-secondary">
+              <span className="d-flex align-items-center gap-2 text-muted">
                 <span className="rounded-circle d-inline-block" style={{ width: 9, height: 9, background: item.color }} />
                 {item.label}
               </span>
-              <span className="fw-semibold text-dark">
+              <span className="fw-semibold">
                 {item.value} <span className="text-muted fw-normal">({pct}%)</span>
               </span>
             </div>

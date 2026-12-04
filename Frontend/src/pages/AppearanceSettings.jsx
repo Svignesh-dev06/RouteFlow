@@ -8,7 +8,7 @@ const modes = [
 ];
 
 export default function AppearanceSettings() {
-  const { mode, accent, customAccent, presets, update, reset } = useTheme();
+  const { mode, accent, customAccent, presets, update, reset, syncStatus } = useTheme();
   return (
     <div className="appearance-page">
       <div className="page-header mb-4">
@@ -36,7 +36,12 @@ export default function AppearanceSettings() {
           <div className="appearance-preview-progress"><span /></div>
         </div>
       </section>
-      <p className="appearance-note"><i className="bi bi-shield-check me-2" />Appearance preferences are stored locally and do not contain authentication data.</p>
+      <p className={`appearance-note${syncStatus === 'error' ? ' text-danger' : ''}`} role="status" aria-live="polite">
+        <i className={`bi ${syncStatus === 'error' ? 'bi-exclamation-circle' : 'bi-shield-check'} me-2`} />
+        {syncStatus === 'saving' && 'Saving your appearance preference…'}
+        {syncStatus === 'saved' && 'Appearance preferences are saved for this account and device. No authentication data is stored with them.'}
+        {syncStatus === 'error' && 'Your preference is available on this device, but could not be saved to your account.'}
+      </p>
     </div>
   );
 }

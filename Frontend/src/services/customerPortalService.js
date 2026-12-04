@@ -19,3 +19,8 @@ export const updateMyProfile = (data) => api.put('/customer/profile', data);
 export const getMyTickets = () => api.get('/customer/support');
 export const createMyTicket = (data) => api.post('/customer/support', data);
 export const replyToMyTicket = (id, message) => api.post(`/customer/support/${id}/reply`, { message });
+
+export const getCustomerQuotations = () => api.get('/customer/quotations');
+export const requestQuotation = (data) => api.post('/customer/quotations', data);
+export const acceptQuotation = (id) => api.patch(`/customer/quotations/${id}/accept`);
+export const declineQuotationCustomer = (id) => api.patch(`/customer/quotations/${id}/decline`);

@@ -16,6 +16,7 @@ export default function AuthProvider({ children }) {
   const [user, setUser] = useState(() => readJson('rf_user'));
   const [provider, setProvider] = useState(() => readJson('rf_provider'));
   const [customer, setCustomer] = useState(() => readJson('rf_customer'));
+  const [driver, setDriver] = useState(() => readJson('rf_driver'));
   const [token, setToken] = useState(() => localStorage.getItem('rf_token'));
 
   const login = useCallback((userData, jwt, extra = {}) => {
@@ -34,9 +35,14 @@ export default function AuthProvider({ children }) {
       if (extra.customer) localStorage.setItem('rf_customer', JSON.stringify(extra.customer));
       else localStorage.removeItem('rf_customer');
     }
+    if (extra.driver !== undefined) {
+      setDriver(extra.driver);
+      if (extra.driver) localStorage.setItem('rf_driver', JSON.stringify(extra.driver));
+      else localStorage.removeItem('rf_driver');
+    }
   }, []);
 
-  const updateAuthState = useCallback(({ user: nextUser, provider: nextProvider, customer: nextCustomer }) => {
+  const updateAuthState = useCallback(({ user: nextUser, provider: nextProvider, customer: nextCustomer, driver: nextDriver }) => {
     if (nextUser !== undefined) {
       setUser(nextUser);
       if (nextUser) localStorage.setItem('rf_user', JSON.stringify(nextUser));
@@ -52,6 +58,11 @@ export default function AuthProvider({ children }) {
       if (nextCustomer) localStorage.setItem('rf_customer', JSON.stringify(nextCustomer));
       else localStorage.removeItem('rf_customer');
     }
+    if (nextDriver !== undefined) {
+      setDriver(nextDriver);
+      if (nextDriver) localStorage.setItem('rf_driver', JSON.stringify(nextDriver));
+      else localStorage.removeItem('rf_driver');
+    }
   }, []);
 
   const refreshMe = useCallback(async () => {
@@ -62,6 +73,7 @@ export default function AuthProvider({ children }) {
         user: data.user,
         provider: data.provider || null,
         customer: data.customer || null,
+        driver: data.driver || null,
       });
       return data;
     } catch {
@@ -73,11 +85,13 @@ export default function AuthProvider({ children }) {
     setUser(null);
     setProvider(null);
     setCustomer(null);
+    setDriver(null);
     setToken(null);
     localStorage.removeItem('rf_token');
     localStorage.removeItem('rf_user');
     localStorage.removeItem('rf_provider');
     localStorage.removeItem('rf_customer');
+    localStorage.removeItem('rf_driver');
   }, []);
 
   useEffect(() => {
@@ -91,6 +105,7 @@ export default function AuthProvider({ children }) {
         user,
         provider,
         customer,
+        driver,
         token,
         login,
         logout,

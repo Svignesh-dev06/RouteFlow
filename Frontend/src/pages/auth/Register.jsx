@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth';
 import { getRoleHomePath } from '../../context/roleHome';
 import BrandMark from '../../components/common/BrandMark';
+import ThemeToggle from '../../components/common/ThemeToggle';
 import { register } from '../../services/authService';
 import errorMessage from '../../services/errorMessage';
 
@@ -81,16 +82,19 @@ export default function Register() {
 
   return (
     <div className="auth-page">
-      <div className="auth-card" style={{ maxWidth: 660 }}>
+      <div className="auth-card" style={{ maxWidth: 640 }}>
         <div className="d-flex justify-content-between align-items-center mb-4">
           <Link to="/" className="text-decoration-none d-flex align-items-center gap-2">
-            <BrandMark size={38} />
-            <span className="auth-logo">RouteFlow</span>
+            <BrandMark size={36} />
+            <span className="auth-logo fs-4">RouteFlow</span>
           </Link>
-          <Link to="/" className="small text-muted text-decoration-none">Back to home</Link>
+          <div className="d-flex align-items-center gap-3">
+            <ThemeToggle />
+            <Link to="/" className="small text-muted text-decoration-none">Back to home</Link>
+          </div>
         </div>
 
-        <h4 className="mb-1">Create your RouteFlow account</h4>
+        <h4 className="fw-bold mb-1">Create your RouteFlow account</h4>
         <p className="text-muted small mb-0">Start with your account details, then add your shipping or company profile.</p>
 
         <div className="auth-progress" aria-label={`Registration step ${step} of 2`}>
@@ -107,7 +111,7 @@ export default function Register() {
 
         {step === 1 && (
           <div className="mb-4">
-            <div className="small fw-semibold text-dark mb-2">Choose how you’ll use RouteFlow</div>
+            <div className="small fw-semibold mb-2">Choose how you will use RouteFlow</div>
             <div className="auth-role-grid row g-2">
               <div className="col-sm-6">
                 <button
@@ -118,7 +122,7 @@ export default function Register() {
                 >
                   <i className="bi bi-box-seam fs-5 d-block mb-1" />
                   <span className="fw-bold">Customer</span>
-                  <span className="d-block text-muted small">Book and follow shipments</span>
+                  <span className="d-block text-muted small">Book and track freight shipments</span>
                 </button>
               </div>
               <div className="col-sm-6">
@@ -129,15 +133,15 @@ export default function Register() {
                   aria-pressed={role === 'provider'}
                 >
                   <i className="bi bi-truck fs-5 d-block mb-1" />
-                  <span className="fw-bold">Logistics provider</span>
-                  <span className="d-block text-muted small">Manage fleet and deliveries</span>
+                  <span className="fw-bold">Logistics Provider</span>
+                  <span className="d-block text-muted small">Manage fleet and fulfill orders</span>
                 </button>
               </div>
             </div>
             {role === 'provider' && (
               <div className="alert alert-info py-2 small d-flex align-items-center gap-2 mt-3 mb-0">
                 <i className="bi bi-shield-check" />
-                <span>Provider operations are available after administrator approval.</span>
+                <span>Provider operations unlock after administrator approval.</span>
               </div>
             )}
           </div>
@@ -149,23 +153,23 @@ export default function Register() {
           {step === 1 ? (
             <div className="row g-3">
               <div className="col-md-6">
-                <label className="form-label small fw-semibold">{role === 'provider' ? 'Contact person' : 'Full name'} *</label>
+                <label className="form-label">{role === 'provider' ? 'Contact person' : 'Full name'} *</label>
                 <input name="name" className="form-control" value={form.name} onChange={handleChange} autoComplete="name" required autoFocus />
               </div>
               <div className="col-md-6">
-                <label className="form-label small fw-semibold">Phone number *</label>
+                <label className="form-label">Phone number *</label>
                 <input name="phone" type="tel" className="form-control" placeholder="+91 9876543210" value={form.phone} onChange={handleChange} autoComplete="tel" required />
               </div>
               <div className="col-12">
-                <label className="form-label small fw-semibold">Email address *</label>
+                <label className="form-label">Email address *</label>
                 <input name="email" type="email" className="form-control" value={form.email} onChange={handleChange} autoComplete="email" required />
               </div>
               <div className="col-md-6">
-                <label className="form-label small fw-semibold">Password *</label>
+                <label className="form-label">Password *</label>
                 <input name="password" type="password" className="form-control" value={form.password} onChange={handleChange} autoComplete="new-password" minLength={6} required />
               </div>
               <div className="col-md-6">
-                <label className="form-label small fw-semibold">Confirm password *</label>
+                <label className="form-label">Confirm password *</label>
                 <input name="confirmPassword" type="password" className="form-control" value={form.confirmPassword} onChange={handleChange} autoComplete="new-password" minLength={6} required />
               </div>
               <div className="col-12 d-flex justify-content-end pt-2">
@@ -179,11 +183,11 @@ export default function Register() {
               {role === 'customer' ? (
                 <>
                   <div className="col-12">
-                    <label className="form-label small fw-semibold">Company (optional)</label>
+                    <label className="form-label">Company (optional)</label>
                     <input name="company" className="form-control" value={form.company} onChange={handleChange} autoComplete="organization" />
                   </div>
                   <div className="col-12">
-                    <div className="p-3 rounded-3 bg-light small text-muted">
+                    <div className="p-3 rounded border small text-muted" style={{ background: 'var(--color-surface-subtle)' }}>
                       <i className="bi bi-info-circle text-primary me-2" />
                       You can add saved pickup and delivery addresses from your customer portal after registration.
                     </div>
@@ -192,23 +196,23 @@ export default function Register() {
               ) : (
                 <>
                   <div className="col-md-6">
-                    <label className="form-label small fw-semibold">Logistics company name *</label>
+                    <label className="form-label">Logistics company name *</label>
                     <input name="companyName" className="form-control" value={form.companyName} onChange={handleChange} autoComplete="organization" required />
                   </div>
                   <div className="col-md-6">
-                    <label className="form-label small fw-semibold">Transport license number</label>
+                    <label className="form-label">Transport license number</label>
                     <input name="licenseNumber" className="form-control" value={form.licenseNumber} onChange={handleChange} />
                   </div>
                   <div className="col-md-6">
-                    <label className="form-label small fw-semibold">City *</label>
+                    <label className="form-label">City *</label>
                     <input name="city" className="form-control" value={form.city} onChange={handleChange} autoComplete="address-level2" required />
                   </div>
                   <div className="col-md-6">
-                    <label className="form-label small fw-semibold">State</label>
+                    <label className="form-label">State</label>
                     <input name="state" className="form-control" value={form.state} onChange={handleChange} autoComplete="address-level1" />
                   </div>
                   <div className="col-12">
-                    <label className="form-label small fw-semibold">Fleet and service overview</label>
+                    <label className="form-label">Fleet and service overview</label>
                     <textarea name="description" className="form-control" rows={3} placeholder="Describe fleet types, coverage regions, and capabilities..." value={form.description} onChange={handleChange} />
                   </div>
                 </>

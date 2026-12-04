@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth';
 import { getNotifications, markAllNotificationsRead, markNotificationRead } from '../../services/notificationService';
+import ThemeToggle from '../common/ThemeToggle';
 
 export default function PortalNavbar({ title, searchPlaceholder, onSearchSubmit, profilePath, settingsPath, onToggleSidebar }) {
   const { user, logout } = useAuth();
@@ -11,6 +12,7 @@ export default function PortalNavbar({ title, searchPlaceholder, onSearchSubmit,
   const [unreadCount, setUnreadCount] = useState(0);
   const [showNotif, setShowNotif] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const menuContainerRef = useRef(null);
 
   const loadNotifications = () => {
     getNotifications()
@@ -23,6 +25,17 @@ export default function PortalNavbar({ title, searchPlaceholder, onSearchSubmit,
 
   useEffect(() => {
     loadNotifications();
+  }, []);
+
+  useEffect(() => {
+    const handleOutside = (e) => {
+      if (menuContainerRef.current && !menuContainerRef.current.contains(e.target)) {
+        setShowNotif(false);
+        setShowProfileMenu(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
   }, []);
 
   const handleSearch = (e) => {
@@ -47,28 +60,32 @@ export default function PortalNavbar({ title, searchPlaceholder, onSearchSubmit,
 
   return (
     <header className="top-navbar">
-      <div className="d-flex align-items-center gap-3">
+      <div className="d-flex align-items-center gap-3 min-w-0">
         <button
+          type="button"
           className="btn btn-sm btn-outline-secondary d-lg-none"
           onClick={onToggleSidebar}
           aria-label="Open navigation"
         >
           <i className="bi bi-list fs-5" />
         </button>
-        <span className="fw-bold text-dark fs-6">{title}</span>
+        <span className="fw-bold fs-6 text-truncate">{title}</span>
       </div>
 
-      <div className="d-flex align-items-center gap-2 gap-md-3">
+      <div ref={menuContainerRef} className="d-flex align-items-center gap-2 gap-md-3">
+        <ThemeToggle />
+
         {searchPlaceholder && (
-          <form onSubmit={handleSearch} className="d-none d-md-flex input-group input-group-sm" style={{ width: 250 }}>
+          <form onSubmit={handleSearch} className="d-none d-md-flex input-group input-group-sm" style={{ width: 240 }}>
             <input
               type="text"
-              className="form-control bg-light border-end-0"
+              className="form-control border-end-0"
               placeholder={searchPlaceholder}
+              aria-label={searchPlaceholder}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
-            <button className="btn btn-light border border-start-0 text-muted" type="submit" aria-label="Search">
+            <button className="btn btn-outline-secondary border-start-0" type="submit" aria-label="Search">
               <i className="bi bi-search" />
             </button>
           </form>
@@ -77,15 +94,17 @@ export default function PortalNavbar({ title, searchPlaceholder, onSearchSubmit,
         {/* Notifications Dropdown */}
         <div className="position-relative">
           <button
-            className="btn btn-light btn-sm position-relative rounded-circle d-flex align-items-center justify-content-center"
-            style={{ width: 38, height: 38 }}
+            type="button"
+            className="btn btn-outline-secondary btn-sm position-relative d-flex align-items-center justify-content-center"
+            style={{ width: 36, height: 36 }}
             onClick={() => {
               setShowNotif((s) => !s);
               setShowProfileMenu(false);
             }}
             aria-label="Notifications"
+            aria-expanded={showNotif}
           >
-            <i className="bi bi-bell fs-6 text-secondary" />
+            <i className="bi bi-bell" />
             {unreadCount > 0 && (
               <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style={{ fontSize: '0.62rem' }}>
                 {unreadCount > 9 ? '9+' : unreadCount}
@@ -94,11 +113,11 @@ export default function PortalNavbar({ title, searchPlaceholder, onSearchSubmit,
           </button>
 
           {showNotif && (
-            <div className="card shadow-lg border position-absolute end-0 mt-2" style={{ width: 320, zIndex: 1050 }}>
-              <div className="card-header bg-white d-flex justify-content-between align-items-center py-2">
+            <div className="card border position-absolute end-0 mt-2" style={{ width: 320, zIndex: 1050 }}>
+              <div className="card-header d-flex justify-content-between align-items-center py-2">
                 <strong className="small">Notifications</strong>
                 {unreadCount > 0 && (
-                  <button className="btn btn-link btn-sm p-0 text-decoration-none small" onClick={handleMarkAll}>
+                  <button type="button" className="btn btn-link btn-sm p-0 text-decoration-none small" onClick={handleMarkAll}>
                     Mark all read
                   </button>
                 )}
@@ -109,12 +128,13 @@ export default function PortalNavbar({ title, searchPlaceholder, onSearchSubmit,
                 ) : (
                   notifications.map((n) => (
                     <button
+                      type="button"
                       key={n._id}
                       onClick={() => handleNotifClick(n)}
-                      className={`btn w-100 text-start border-bottom rounded-0 px-3 py-2 ${n.isRead ? 'bg-white' : 'bg-primary-subtle bg-opacity-25'}`}
+                      className={`btn w-100 text-start border-bottom rounded-0 px-3 py-2 ${n.isRead ? '' : 'bg-primary-subtle bg-opacity-25'}`}
                     >
                       <div className="d-flex justify-content-between align-items-center">
-                        <strong className="small text-dark">{n.title}</strong>
+                        <strong className="small">{n.title}</strong>
                         {!n.isRead && <span className="badge bg-primary rounded-circle p-1" />}
                       </div>
                       <div className="text-muted small text-truncate">{n.message}</div>
@@ -129,26 +149,28 @@ export default function PortalNavbar({ title, searchPlaceholder, onSearchSubmit,
         {/* User Profile Menu */}
         <div className="position-relative">
           <button
-            className="btn btn-light btn-sm d-flex align-items-center gap-2 px-2 py-1 rounded-pill border"
+            type="button"
+            className="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2 px-2 py-1"
             onClick={() => {
               setShowProfileMenu((s) => !s);
               setShowNotif(false);
             }}
+            aria-expanded={showProfileMenu}
           >
             <span
               className="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center fw-bold"
-              style={{ width: 28, height: 28, fontSize: '0.78rem' }}
+              style={{ width: 26, height: 26, fontSize: '0.74rem' }}
             >
               {(user?.name || 'U')[0].toUpperCase()}
             </span>
-            <span className="d-none d-sm-inline small fw-semibold text-dark">{user?.name}</span>
+            <span className="d-none d-sm-inline small fw-semibold">{user?.name}</span>
             <i className="bi bi-chevron-down small text-muted" />
           </button>
 
           {showProfileMenu && (
-            <div className="card shadow-lg border position-absolute end-0 mt-2 py-1" style={{ width: 210, zIndex: 1050 }}>
+            <div className="card border position-absolute end-0 mt-2 py-1" style={{ width: 220, zIndex: 1050 }}>
               <div className="px-3 py-2 border-bottom">
-                <div className="fw-semibold small text-dark text-truncate">{user?.name}</div>
+                <div className="fw-semibold small text-truncate">{user?.name}</div>
                 <div className="text-muted text-truncate" style={{ fontSize: '0.75rem' }}>{user?.email}</div>
               </div>
               {profilePath && (
@@ -158,14 +180,14 @@ export default function PortalNavbar({ title, searchPlaceholder, onSearchSubmit,
               )}
               {settingsPath && (
                 <Link className="dropdown-item small py-2 px-3" to={settingsPath} onClick={() => setShowProfileMenu(false)}>
-                  <i className="bi bi-gear me-2" />Settings
+                  <i className="bi bi-palette me-2" />Appearance &amp; Settings
                 </Link>
               )}
               <Link className="dropdown-item small py-2 px-3" to="/" onClick={() => setShowProfileMenu(false)}>
-                <i className="bi bi-globe me-2" />Public Site
+                <i className="bi bi-globe me-2" />Public Website
               </Link>
               <div className="dropdown-divider my-1" />
-              <button className="dropdown-item small py-2 px-3 text-danger" onClick={logout}>
+              <button type="button" className="dropdown-item small py-2 px-3 text-danger" onClick={logout}>
                 <i className="bi bi-box-arrow-right me-2" />Sign Out
               </button>
             </div>
