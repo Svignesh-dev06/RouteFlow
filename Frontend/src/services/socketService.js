@@ -1,30 +1,45 @@
 import { io } from 'socket.io-client';
 
 let socket = null;
+let socketError = null;
 
 export const initSocket = (userId) => {
   if (!socket) {
-    socket = io(import.meta.env.VITE_SOCKET_URL || undefined, {
-      transports: ['websocket'],
-    });
-    socket.on('connect', () => {
-      if (userId) {
-        socket.emit('register-user', userId);
-      }
-    });
+    try {
+      const backendUrl = import.meta.env.VITE_SOCKET_URL || 'https://route-flow-4xv3.vercel.app';
+      socket = io(backendUrl, {
+        transports: ['websocket', 'polling'],
+        timeout: 5000,
+      });
+      socket.on('connect', () => {
+        socketError = null;
+        if (userId) {
+          socket.emit('register-user', userId);
+        }
+      });
+      socket.on('connect_error', (err) => {
+        socketError = err.message;
+        console.warn('Socket.io not available on backend (Vercel serverless limitation):', err.message);
+      });
+    } catch (err) {
+      socketError = err.message;
+      console.warn('Socket.io initialization failed:', err.message);
+    }
   }
   return socket;
 };
 
 export const joinShipmentRoom = (socket, shipmentId) => {
-  if (socket) socket.emit('join-shipment-room', shipmentId);
+  if (socket && !socketError) socket.emit('join-shipment-room', shipmentId);
 };
 
 export const updateLocation = (socket, { shipmentId, latitude, longitude, currentLocation }) => {
-  if (socket) socket.emit('update-location', { shipmentId, latitude, longitude, currentLocation });
+  if (socket && !socketError) socket.emit('update-location', { shipmentId, latitude, longitude, currentLocation });
 };
 
 export const getSocket = () => socket;
+
+export const getSocketError = () => socketError;
 
 export const disconnectSocket = () => {
   if (socket) {
@@ -32,3 +47,5 @@ export const disconnectSocket = () => {
     socket = null;
   }
 };
+
+export const isSocketAvailable = () => socket && !socketError;

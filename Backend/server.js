@@ -1,6 +1,5 @@
 const path = require('path');
 const http = require('http');
-const { Server } = require('socket.io');
 
 require('dotenv').config({ path: path.resolve(__dirname, '.env') });
 
@@ -25,61 +24,16 @@ const exportRoutes = require('./routes/exportRoutes');
 
 const app = express();
 const server = http.createServer(app);
+
+// CORS origins — allow frontend + local dev
 const allowedOrigins = [
   ...(process.env.CORS_ORIGIN || 'http://localhost:5173').split(',').map((origin) => origin.trim()),
-  ...(process.env.VERCEL ? ['https://route-flow-self.vercel.app'] : []),
+  'https://route-flow-self.vercel.app',
 ].filter(Boolean);
 
-const io = new Server(server, {
-  cors: {
-    origin: allowedOrigins,
-    methods: ['GET', 'POST'],
-  },
-});
-
-// Store connected users for real-time notifications
-const connectedUsers = new Map();
-
-io.on('connection', (socket) => {
-  console.log('User connected:', socket.id);
-
-  socket.on('register-user', (userId) => {
-    connectedUsers.set(userId, socket.id);
-    socket.join(`user-${userId}`);
-    console.log(`User ${userId} registered with socket ${socket.id}`);
-  });
-
-  socket.on('join-shipment-room', (shipmentId) => {
-    socket.join(`shipment-${shipmentId}`);
-    console.log(`Socket ${socket.id} joined shipment room ${shipmentId}`);
-  });
-
-  socket.on('update-location', ({ shipmentId, latitude, longitude, currentLocation }) => {
-    io.to(`shipment-${shipmentId}`).emit('location-updated', {
-      shipmentId,
-      latitude,
-      longitude,
-      currentLocation,
-      timestamp: new Date(),
-    });
-  });
-
-  socket.on('disconnect', () => {
-    for (const [userId, sockId] of connectedUsers.entries()) {
-      if (sockId === socket.id) {
-        connectedUsers.delete(userId);
-        break;
-      }
-    }
-    console.log('User disconnected:', socket.id);
-  });
-});
-
-app.set('io', io);
-app.set('connectedUsers', connectedUsers);
-
-app.use(cors({ origin: allowedOrigins }));
+app.use(cors({ origin: allowedOrigins, credentials: true }));
 app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(apiLimiter);
 app.use((req, res, next) => {
   const methodsWithBody = ['POST', 'PUT', 'PATCH'];
@@ -155,24 +109,26 @@ app.get('/', (req, res) => {
   res.send('Welcome to the RouteFlow API');
 });
 
-const startLocalServer = async () => {
-  if (!process.env.JWT_SECRET) {
-    console.error('JWT_SECRET is not configured. Set it in Backend/.env.');
-    process.exit(1);
-  }
+// Export app for Vercel serverless
+module.exports = app;
 
-  await connectDB();
-  const port = process.env.PORT || 5000;
-  server.listen(port, () => {
-    console.log(`Server running on port ${port}`);
-  });
-};
+// Local development server
+if (!process.env.VERCEL) {
+  const startLocalServer = async () => {
+    if (!process.env.JWT_SECRET) {
+      console.error('JWT_SECRET is not configured. Set it in Backend/.env.');
+      process.exit(1);
+    }
 
-if (process.env.VERCEL) {
-  module.exports = server;
-} else {
-  startLocalServer().catch(() => {
-    console.error('Backend startup failed. Verify MONGO_URI and JWT_SECRET configuration.');
+    await connectDB();
+    const port = process.env.PORT || 5000;
+    server.listen(port, () => {
+      console.log(`Server running on port ${port}`);
+    });
+  };
+
+  startLocalServer().catch((err) => {
+    console.error('Backend startup failed:', err.message);
     process.exit(1);
   });
 }

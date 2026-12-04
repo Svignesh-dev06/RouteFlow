@@ -1,40 +1,25 @@
 const path = require('path');
-const fs = require('fs');
-const os = require('os');
 const multer = require('multer');
 const Shipment = require('../models/Shipment');
 const { sendEmail } = require('../utils/emailService');
 
-const uploadDir = process.env.UPLOAD_DIR
-  || path.join(process.env.VERCEL ? os.tmpdir() : path.join(__dirname, '../uploads'), 'delivery-proofs');
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-}
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, uploadDir),
-  filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
-    cb(null, `delivery-proof-${uniqueSuffix}${path.extname(file.originalname)}`);
-  },
-});
-
 const fileFilter = (req, file, cb) => {
   const allowedTypes = /jpeg|jpg|png|pdf/;
-  const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
+  const extname = allowedTypes.test(file.originalname.toLowerCase());
   const mimetype = allowedTypes.test(file.mimetype);
   if (extname && mimetype) cb(null, true);
   else cb(new Error('Only JPEG, PNG, and PDF files are allowed'));
 };
 
+// Memory storage — Vercel compatible (no disk writes)
 const upload = multer({
-  storage,
+  storage: multer.memoryStorage(),
   fileFilter,
   limits: { fileSize: 10 * 1024 * 1024 }, // 10MB max
 }).single('deliveryProof');
 
 const uploadDeliveryProof = (req, res, next) => {
-  upload(req, res, (err) => {
+  upload(req, res, async (err) => {
     if (err) {
       return res.status(400).json({ success: false, message: err.message });
     }
@@ -42,19 +27,24 @@ const uploadDeliveryProof = (req, res, next) => {
       return res.status(400).json({ success: false, message: 'No file uploaded' });
     }
 
-    const saveDeliveryProof = async () => {
+    try {
       const { id } = req.params;
       const shipment = await Shipment.findById(id);
       if (!shipment) {
         return res.status(404).json({ success: false, message: 'Shipment not found' });
       }
 
+      // Convert file buffer to base64 for MongoDB storage (Vercel compatible)
+      const base64Data = req.file.buffer.toString('base64');
+
       shipment.deliveryProof = {
-        fileName: req.file.filename,
+        fileName: `delivery-proof-${Date.now()}${path.extname(req.file.originalname)}`,
         originalName: req.file.originalname,
-        filePath: req.file.path,
+        filePath: '', // not used on Vercel
         fileSize: req.file.size,
         uploadedAt: new Date(),
+        mimetype: req.file.mimetype,
+        data: base64Data,
       };
 
       if (shipment.status !== 'delivered') {
@@ -94,12 +84,18 @@ const uploadDeliveryProof = (req, res, next) => {
         data: {
           shipmentId: shipment._id,
           trackingId: shipment.trackingId,
-          deliveryProof: shipment.deliveryProof,
+          deliveryProof: {
+            fileName: shipment.deliveryProof.fileName,
+            originalName: shipment.deliveryProof.originalName,
+            fileSize: shipment.deliveryProof.fileSize,
+            uploadedAt: shipment.deliveryProof.uploadedAt,
+            mimetype: shipment.deliveryProof.mimetype,
+          },
         },
       });
-    };
-
-    saveDeliveryProof().catch(next);
+    } catch (error) {
+      next(error);
+    }
   });
 };
 
@@ -107,10 +103,20 @@ const getDeliveryProof = async (req, res, next) => {
   try {
     const { id } = req.params;
     const shipment = await Shipment.findById(id).select('deliveryProof trackingId status');
-    if (!shipment || !shipment.deliveryProof) {
+    if (!shipment || !shipment.deliveryProof || !shipment.deliveryProof.data) {
       return res.status(404).json({ success: false, message: 'Delivery proof not found' });
     }
-    res.status(200).json({ success: true, data: shipment.deliveryProof });
+    res.status(200).json({
+      success: true,
+      data: {
+        fileName: shipment.deliveryProof.fileName,
+        originalName: shipment.deliveryProof.originalName,
+        fileSize: shipment.deliveryProof.fileSize,
+        uploadedAt: shipment.deliveryProof.uploadedAt,
+        mimetype: shipment.deliveryProof.mimetype,
+        data: shipment.deliveryProof.data, // base64 string
+      },
+    });
   } catch (error) {
     next(error);
   }
@@ -120,23 +126,15 @@ const downloadDeliveryProof = async (req, res, next) => {
   try {
     const shipment = await Shipment.findById(req.params.id).select('deliveryProof');
     const proof = shipment?.deliveryProof;
-    if (!proof?.fileName) {
+    if (!proof || !proof.data) {
       return res.status(404).json({ success: false, message: 'Delivery proof not found' });
     }
 
-    const filePath = path.join(uploadDir, path.basename(proof.fileName));
-    try {
-      await fs.promises.access(filePath, fs.constants.R_OK);
-    } catch (error) {
-      if (error.code === 'ENOENT') {
-        return res.status(404).json({ success: false, message: 'Delivery proof file not found' });
-      }
-      return next(error);
-    }
-
-    res.download(filePath, proof.originalName || path.basename(filePath), (error) => {
-      if (error && !res.headersSent) next(error);
-    });
+    const buffer = Buffer.from(proof.data, 'base64');
+    res.setHeader('Content-Type', proof.mimetype || 'application/octet-stream');
+    res.setHeader('Content-Disposition', `attachment; filename="${proof.originalName || proof.fileName}"`);
+    res.setHeader('Content-Length', buffer.length);
+    res.send(buffer);
   } catch (error) {
     next(error);
   }

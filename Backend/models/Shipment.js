@@ -155,6 +155,8 @@ const shipmentSchema = new mongoose.Schema(
       filePath: { type: String, default: '' },
       fileSize: { type: Number, default: 0 },
       uploadedAt: { type: Date, default: null },
+      mimetype: { type: String, default: '' },
+      data: { type: String, default: '' }, // base64 encoded file data (Vercel compatible)
     },
     timeline: {
       type: [timelineEventSchema],
