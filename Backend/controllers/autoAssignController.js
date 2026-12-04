@@ -25,6 +25,7 @@ const getAutoAssignOptions = async (req, res, next) => {
     res.status(200).json({
       success: true,
       data: {
+        shipment: await shipment.populate('customer', 'name phone'),
         shipmentId: shipment._id,
         trackingId: shipment.trackingId,
         suggestedProviders: providers,

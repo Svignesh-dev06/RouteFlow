@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth';
 import { getRoleHomePath } from '../../context/roleHome';
+import BrandMark from '../common/BrandMark';
 import PublicSupportChat from './PublicSupportChat';
 
 const scrollPageTo = (top) => {
@@ -66,19 +67,14 @@ export default function PublicLayout() {
   };
 
   return (
-    <div className={`public-site d-flex flex-column min-vh-100 bg-white${location.pathname === '/' ? ' landing-intro' : ''}`}>
+    <div className="public-site d-flex flex-column min-vh-100 bg-white">
       <nav className="navbar navbar-expand-lg public-navbar sticky-top py-2">
         <div className="container">
           <Link className="navbar-brand d-flex align-items-center gap-2 fw-bold text-dark fs-4" to="/" onClick={handleHomeClick}>
-            <span
-              className="d-inline-flex align-items-center justify-content-center rounded-3 bg-primary text-white"
-              style={{ width: 42, height: 42, fontSize: '1.15rem' }}
-            >
-              <i className="bi bi-truck" />
-            </span>
+            <BrandMark size={36} className="public-brand-mark" />
             <span className="d-flex flex-column">
               <span>Route<span className="text-primary">Flow</span></span>
-              <small className="brand-subtitle">HEAVY FREIGHT NETWORK</small>
+              <small className="brand-subtitle">LOGISTICS &amp; TRANSPORT</small>
             </span>
           </Link>
 
@@ -103,29 +99,31 @@ export default function PublicLayout() {
               <li className="nav-item">
                 <button
                   type="button"
-                  className="nav-link btn btn-link text-decoration-none text-primary fw-semibold"
-                  onClick={() => handleHashLink('shipment-tracking')}
+                  className="nav-link btn btn-link text-decoration-none"
+                  onClick={() => handleHashLink('quote-calculator')}
                 >
-                  <i className="bi bi-radar me-1" />Live Tracking
-                </button>
-              </li>
-              <li className="nav-item">
-                <button className="nav-link btn btn-link text-decoration-none" onClick={() => handleHashLink('quote-calculator')}>
-                  Freight Estimator
+                  Freight Marketplace
                 </button>
               </li>
               <li className="nav-item">
                 <button className="nav-link btn btn-link text-decoration-none" onClick={() => handleHashLink('services')}>
-                  Services
+                  Capabilities
                 </button>
               </li>
               <li className="nav-item">
-                <button className="nav-link btn btn-link text-decoration-none" onClick={() => handleHashLink('about')}>
-                  Provider Network
+                <button className="nav-link btn btn-link text-decoration-none" onClick={() => handleHashLink('roles')}>
+                  Shippers &amp; Carriers
                 </button>
               </li>
               <li className="nav-item">
-                <button className="nav-link btn btn-link text-decoration-none" onClick={() => handleHashLink('how-it-works')}>How It Works</button>
+                <button className="nav-link btn btn-link text-decoration-none" onClick={() => handleHashLink('active-lanes')}>
+                  Active Lanes
+                </button>
+              </li>
+              <li className="nav-item">
+                <button className="nav-link btn btn-link text-decoration-none" onClick={() => handleHashLink('how-it-works')}>
+                  How It Works
+                </button>
               </li>
             </ul>
 
@@ -142,7 +140,7 @@ export default function PublicLayout() {
                 </>
               ) : (
                 <>
-                  <Link className="btn btn-outline-primary btn-sm px-3 fw-semibold" to="/login" onClick={() => setMenuOpen(false)}>
+                  <Link className="btn btn-link btn-sm px-3 fw-semibold text-decoration-none" to="/login" onClick={() => setMenuOpen(false)}>
                     Login
                   </Link>
                 </>
@@ -151,7 +149,7 @@ export default function PublicLayout() {
                 className="btn btn-primary btn-sm px-3 fw-semibold"
                 onClick={() => handleHashLink('quote-calculator')}
               >
-                Get Instant Quote
+                Book Transportation
               </button>
             </div>
           </div>
@@ -167,9 +165,7 @@ export default function PublicLayout() {
           <div className="row g-4 pb-4 border-bottom">
             <div className="col-lg-4">
               <div className="footer-brand d-flex align-items-center gap-2 mb-3">
-                <span className="brand-mark" style={{ width: 34, height: 34, fontSize: '1rem' }}>
-                  <i className="bi bi-truck" />
-                </span>
+                <BrandMark size={34} className="footer-brand-mark" />
                 RouteFlow
               </div>
               <p className="small text-secondary mb-3">

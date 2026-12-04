@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth';
 import { getRoleHomePath } from '../../context/roleHome';
+import BrandMark from '../../components/common/BrandMark';
 import { register } from '../../services/authService';
 import errorMessage from '../../services/errorMessage';
 
@@ -83,7 +84,7 @@ export default function Register() {
       <div className="auth-card" style={{ maxWidth: 660 }}>
         <div className="d-flex justify-content-between align-items-center mb-4">
           <Link to="/" className="text-decoration-none d-flex align-items-center gap-2">
-            <span className="brand-mark"><i className="bi bi-truck" /></span>
+            <BrandMark size={38} />
             <span className="auth-logo">RouteFlow</span>
           </Link>
           <Link to="/" className="small text-muted text-decoration-none">Back to home</Link>

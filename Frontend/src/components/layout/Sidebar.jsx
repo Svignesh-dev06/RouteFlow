@@ -1,5 +1,6 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth';
+import BrandMark from '../common/BrandMark';
 
 const navItems = [
   { to: '/dashboard', icon: 'bi-speedometer2', label: 'Dashboard' },
@@ -25,7 +26,7 @@ export default function Sidebar() {
   return (
     <div className="sidebar">
       <div className="sidebar-brand">
-        <h5>🚛 RouteFlow</h5>
+        <h5 className="d-flex align-items-center gap-2"><BrandMark size={30} className="portal-brand-mark" />RouteFlow</h5>
         <small>Logistics Platform</small>
       </div>
 

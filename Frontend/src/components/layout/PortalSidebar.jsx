@@ -1,5 +1,6 @@
 import { NavLink, Link } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth';
+import BrandMark from '../common/BrandMark';
 
 export default function PortalSidebar({ portalLabel, navItems, isOpen, onClose }) {
   const { user, logout } = useAuth();
@@ -11,9 +12,9 @@ export default function PortalSidebar({ portalLabel, navItems, isOpen, onClose }
         <div className="sidebar-brand d-flex justify-content-between align-items-center">
           <div>
             <Link to="/" className="text-decoration-none">
-              <h5>
-                <i className="bi bi-truck me-2 text-primary" />
-                RouteFlow
+              <h5 className="d-flex align-items-center gap-2">
+                <BrandMark size={30} className="portal-brand-mark" />
+                <span>RouteFlow</span>
               </h5>
             </Link>
             <small>{portalLabel}</small>

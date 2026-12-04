@@ -31,21 +31,17 @@ const upload = multer({
   limits: { fileSize: 10 * 1024 * 1024 }, // 10MB max
 }).single('deliveryProof');
 
-const uploadDeliveryProof = async (req, res, next) => {
-  try {
-    upload(req, res, async (err) => {
-      if (err instanceof multer.MulterError) {
-        return res.status(400).json({ success: false, message: err.message });
-      }
-      if (err) {
-        return res.status(400).json({ success: false, message: err.message });
-      }
+const uploadDeliveryProof = (req, res, next) => {
+  upload(req, res, (err) => {
+    if (err) {
+      return res.status(400).json({ success: false, message: err.message });
+    }
+    if (!req.file) {
+      return res.status(400).json({ success: false, message: 'No file uploaded' });
+    }
 
+    const saveDeliveryProof = async () => {
       const { id } = req.params;
-      if (!req.file) {
-        return res.status(400).json({ success: false, message: 'No file uploaded' });
-      }
-
       const shipment = await Shipment.findById(id);
       if (!shipment) {
         return res.status(404).json({ success: false, message: 'Shipment not found' });
@@ -99,10 +95,10 @@ const uploadDeliveryProof = async (req, res, next) => {
           deliveryProof: shipment.deliveryProof,
         },
       });
-    });
-  } catch (error) {
-    next(error);
-  }
+    };
+
+    saveDeliveryProof().catch(next);
+  });
 };
 
 const getDeliveryProof = async (req, res, next) => {
@@ -118,4 +114,30 @@ const getDeliveryProof = async (req, res, next) => {
   }
 };
 
-module.exports = { upload, uploadDeliveryProof, getDeliveryProof };
+const downloadDeliveryProof = async (req, res, next) => {
+  try {
+    const shipment = await Shipment.findById(req.params.id).select('deliveryProof');
+    const proof = shipment?.deliveryProof;
+    if (!proof?.fileName) {
+      return res.status(404).json({ success: false, message: 'Delivery proof not found' });
+    }
+
+    const filePath = path.join(uploadDir, path.basename(proof.fileName));
+    try {
+      await fs.promises.access(filePath, fs.constants.R_OK);
+    } catch (error) {
+      if (error.code === 'ENOENT') {
+        return res.status(404).json({ success: false, message: 'Delivery proof file not found' });
+      }
+      return next(error);
+    }
+
+    res.download(filePath, proof.originalName || path.basename(filePath), (error) => {
+      if (error && !res.headersSent) next(error);
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = { upload, uploadDeliveryProof, getDeliveryProof, downloadDeliveryProof };

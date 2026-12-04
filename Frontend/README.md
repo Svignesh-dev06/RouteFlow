@@ -17,3 +17,11 @@ The backend defaults to port `5000` and allows the frontend origin `http://local
 - The backend currently has no automated test script. Its `/api/health` endpoint can be used to verify server readiness.
 
 Registration creates manager accounts. Admins and managers can change logistics records; viewers can read them. JWTs are currently stored by the frontend in browser local storage.
+
+## Production deployment
+
+- Build the frontend from `Frontend` with `npm ci`, `npm run lint`, and `npm run build`; publish `Frontend/dist`. Configure the static host to serve `index.html` for client-side routes.
+- Run the backend from `Backend` with `npm ci --omit=dev` and `npm start`. Configure `MONGO_URI`, a strong private `JWT_SECRET`, and `CORS_ORIGIN` with the deployed frontend origin.
+- When frontend and API use different origins, provide `VITE_API_URL` (the backend URL ending in `/api`) and `VITE_SOCKET_URL` (the backend origin) at frontend build time. See `Frontend/.env.example`. For a same-origin reverse proxy, leave both unset and route `/api` and Socket.IO traffic to the backend.
+- Delivery-proof uploads are stored on local disk under `Backend/uploads/delivery-proofs`. Use a persistent volume mounted there; ephemeral hosting filesystems will lose uploaded proofs on restart or redeploy.
+- Verify the deployed backend with `/api/health` and test registration/login, each role's portal, shipment assignment, tracking updates, delivery-proof upload/download, and direct refresh of nested frontend routes.

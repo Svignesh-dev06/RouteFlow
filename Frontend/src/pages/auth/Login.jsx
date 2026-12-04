@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth';
 import { getRoleHomePath } from '../../context/roleHome';
+import BrandMark from '../../components/common/BrandMark';
 import { login } from '../../services/authService';
 import errorMessage from '../../services/errorMessage';
 
@@ -40,9 +41,7 @@ export default function Login() {
       <div className="auth-card" style={{ maxWidth: 440 }}>
         <div className="d-flex justify-content-between align-items-center mb-4">
           <Link to="/" className="text-decoration-none text-dark fw-bold fs-4 d-flex align-items-center gap-2">
-            <span className="brand-mark" style={{ width: 34, height: 34, fontSize: '1rem' }}>
-              <i className="bi bi-truck" />
-            </span>
+            <BrandMark size={34} />
             <span className="auth-logo">RouteFlow</span>
           </Link>
           <Link to="/track" className="btn btn-sm btn-outline-secondary">

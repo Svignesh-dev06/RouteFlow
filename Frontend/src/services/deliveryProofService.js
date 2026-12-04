@@ -5,3 +5,6 @@ export const uploadDeliveryProof = (id, formData) => api.post(`/delivery-proof/$
 });
 
 export const getDeliveryProof = (id) => api.get(`/delivery-proof/${id}/delivery-proof`);
+export const downloadDeliveryProof = (id) => api.get(`/delivery-proof/${id}/delivery-proof/file`, {
+  responseType: 'blob',
+});

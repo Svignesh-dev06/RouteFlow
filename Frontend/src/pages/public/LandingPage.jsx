@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getPublicProviders, getPublicStats, submitContactInquiry } from '../../services/publicService';
 import { useAuth } from '../../context/useAuth';
 import errorMessage from '../../services/errorMessage';
-import TruckIllustration from '../../components/common/TruckIllustration';
+import FreightRoutePreview from '../../components/common/FreightRoutePreview';
 import { FAQS } from '../../data/faqs';
 
 const SERVICES = [
@@ -63,56 +63,10 @@ const SAMPLE_TESTIMONIALS = [
   },
 ];
 
-function AnimatedStat({ value }) {
-  const [count, setCount] = useState(null);
-  const [isVisible, setIsVisible] = useState(false);
-  const statRef = useRef(null);
-
-  useEffect(() => {
-    const element = statRef.current;
-    if (!element) return undefined;
-    if (typeof IntersectionObserver === 'undefined') {
-      const frameId = requestAnimationFrame(() => setIsVisible(true));
-      return () => cancelAnimationFrame(frameId);
-    }
-
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        setIsVisible(true);
-        observer.disconnect();
-      }
-    }, { threshold: 0.25 });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const target = Number(value);
-    if (!isVisible || !Number.isFinite(target)) return undefined;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-
-    const startingCount = Math.max(1000, Math.ceil(target * 1.4));
-    const duration = 1400;
-    let startTime;
-    let frameId;
-    const animateCount = (timestamp) => {
-      if (startTime === undefined) startTime = timestamp;
-      const progress = Math.min((timestamp - startTime) / duration, 1);
-      setCount(Math.round(startingCount + (target - startingCount) * progress));
-      if (progress < 1) frameId = requestAnimationFrame(animateCount);
-    };
-
-    frameId = requestAnimationFrame(animateCount);
-    return () => cancelAnimationFrame(frameId);
-  }, [isVisible, value]);
-
+function StatValue({ value }) {
   const numericValue = Number(value);
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const displayValue = Number.isFinite(numericValue)
-    ? (prefersReducedMotion || !isVisible ? numericValue : (count ?? Math.max(1000, Math.ceil(numericValue * 1.4)))).toLocaleString()
-    : value;
-
-  return <div ref={statRef} className="fs-4 fw-bold text-dark">{displayValue}</div>;
+  const displayValue = Number.isFinite(numericValue) ? numericValue.toLocaleString() : value;
+  return <div className="fs-4 fw-bold text-dark">{displayValue}</div>;
 }
 
 export default function LandingPage() {
@@ -195,26 +149,26 @@ export default function LandingPage() {
         </div>
       )}
 
-      <section className="hero-section rf-reveal">
+      <section className="hero-section">
         <div className="hero-art">
-          <TruckIllustration />
+          <FreightRoutePreview />
         </div>
         <div className="container hero-content">
           <div className="hero-copy">
             <div className="hero-copy-top">
               <div className="hero-badge">
                 <i className="bi bi-truck-front-fill text-primary" />
-                Commercial &amp; heavy freight logistics
+                FREIGHT OPERATIONS, CONNECTED
               </div>
               <h1 className="hero-title">
-                Heavy Freight &amp; Goods Transport,
+                Move freight forward
                 <br />
-                <span>Engineered for Precision.</span>
+                <span>with confidence.</span>
               </h1>
             </div>
             <div className="hero-copy-bottom">
               <p className="hero-description mb-4">
-                Move commercial and heavy freight with verified providers, straightforward booking, and shipment updates from pickup to delivery.
+                Connect your shipment with verified carriers, clear booking workflows, and delivery updates from pickup to arrival.
               </p>
               <div className="hero-actions d-flex flex-wrap gap-3">
                 <button className="btn btn-primary" onClick={handleBookCta}>
@@ -234,7 +188,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section id="shipment-tracking" className="tracking-callout rf-reveal" aria-label="Track a shipment">
+      <section id="shipment-tracking" className="tracking-callout" aria-label="Track a shipment">
         <div className="container">
           <div className="tracking-panel">
             <div className="tracking-panel-copy">
@@ -265,7 +219,7 @@ export default function LandingPage() {
       </section>
 
       {/* Live Statistics Strip */}
-      <section className="public-stat-strip rf-reveal">
+      <section className="public-stat-strip">
         <div className="container">
           <div className="row g-3 text-center">
             {[
@@ -277,7 +231,7 @@ export default function LandingPage() {
               <div className="col-6 col-md-3" key={s.label}>
                 <div className="public-stat-item d-flex flex-column align-items-center">
                   <i className={`bi ${s.icon} fs-4 mb-1`} />
-                  <AnimatedStat value={s.val} />
+                  <StatValue value={s.val} />
                   <div className="text-muted small">{s.label}</div>
                 </div>
               </div>
@@ -286,7 +240,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section id="quote-calculator" className="quote-estimator public-section section-soft rf-reveal">
+      <section id="quote-calculator" className="quote-estimator public-section section-soft">
         <div className="container">
           <div className="row align-items-center g-4 g-lg-5">
             <div className="col-lg-5">
@@ -360,7 +314,7 @@ export default function LandingPage() {
       </section>
 
       {/* Services Section */}
-      <section id="services" className="public-section bg-white rf-reveal">
+      <section id="services" className="public-section bg-white">
         <div className="container">
           <div className="text-center mx-auto mb-5" style={{ maxWidth: 660 }}>
             <span className="section-eyebrow"><i className="bi bi-grid-1x2" />Specialized logistics capabilities</span>
@@ -385,7 +339,7 @@ export default function LandingPage() {
       </section>
 
       {/* Why Choose RouteFlow & About Us */}
-      <section id="about" className="public-section section-soft rf-reveal">
+      <section id="roles" className="public-section section-soft">
         <div className="container">
           <div className="row align-items-center g-5">
             <div className="col-lg-6">
@@ -414,7 +368,7 @@ export default function LandingPage() {
             </div>
 
             <div className="col-lg-6">
-              <div className="rf-card p-4">
+              <div id="active-lanes" className="rf-card p-4">
                 <div className="d-flex justify-content-between align-items-center mb-3">
                   <h5 className="fw-bold mb-0">Approved Network Carriers</h5>
                   <span className={`badge ${providerError ? 'bg-warning-subtle text-warning-emphasis' : 'bg-success-subtle text-success'}`}>
@@ -456,7 +410,7 @@ export default function LandingPage() {
       </section>
 
       {/* How It Works */}
-      <section id="how-it-works" className="public-section bg-white rf-reveal">
+      <section id="how-it-works" className="public-section bg-white">
         <div className="container">
           <div className="text-center mx-auto mb-5" style={{ maxWidth: 640 }}>
             <span className="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mb-2">How It Works</span>
@@ -522,7 +476,7 @@ export default function LandingPage() {
       </section>
 
       {/* Testimonials (Clearly identified sample stories) */}
-      <section className="public-section section-soft rf-reveal">
+      <section className="public-section section-soft">
         <div className="container">
           <div className="text-center mx-auto mb-5" style={{ maxWidth: 640 }}>
             <span className="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-2 mb-2">
@@ -548,7 +502,7 @@ export default function LandingPage() {
       </section>
 
       {/* FAQ Section */}
-      <section id="faq" className="public-section bg-white rf-reveal">
+      <section id="faq" className="public-section bg-white">
         <div className="container" style={{ maxWidth: 820 }}>
           <div className="text-center mb-5">
             <span className="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mb-2">FAQ</span>
@@ -582,7 +536,7 @@ export default function LandingPage() {
       </section>
 
       {/* Contact Us Section */}
-      <section id="contact" className="public-section section-soft rf-reveal">
+      <section id="contact" className="public-section section-soft">
         <div className="container">
           <div className="row g-5 align-items-center">
             <div className="col-lg-5">

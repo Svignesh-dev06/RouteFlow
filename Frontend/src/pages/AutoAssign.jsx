@@ -4,14 +4,12 @@ import { getAutoAssignOptions, autoAssignShipment } from '../services/autoAssign
 import Loader from '../components/common/Loader';
 import StatusBadge from '../components/common/StatusBadge';
 import errorMessage from '../services/errorMessage';
-import { useAuth } from '../context/useAuth';
 
 const EMPTY_ASSIGN = { providerId: '', driverId: '', vehicleId: '', routeId: '' };
 
 export default function AutoAssign() {
-  const { user } = useAuth();
   const navigate = useNavigate();
-  const { shipmentId } = useParams();
+  const { id: shipmentId } = useParams();
 
   const [shipment, setShipment] = useState(null);
   const [providers, setProviders] = useState([]);
@@ -24,24 +22,27 @@ export default function AutoAssign() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  const load = async () => {
-    setLoading(true);
-    setError('');
-    try {
-      const optRes = await getAutoAssignOptions(shipmentId);
-      setProviders(optRes.data.data.suggestedProviders || []);
-      setDrivers(optRes.data.data.availableDrivers || []);
-      setVehicles(optRes.data.data.availableVehicles || []);
-      setRoutes(optRes.data.data.availableRoutes || []);
-    } catch (err) {
-      setError(errorMessage(err, 'Failed to load assignment options.'));
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    load();
+    let active = true;
+    getAutoAssignOptions(shipmentId)
+      .then(({ data }) => {
+        if (!active) return;
+        const options = data.data;
+        setShipment(options.shipment || null);
+        setProviders(options.suggestedProviders || []);
+        setDrivers(options.availableDrivers || []);
+        setVehicles(options.availableVehicles || []);
+        setRoutes(options.availableRoutes || []);
+      })
+      .catch((err) => {
+        if (active) setError(errorMessage(err, 'Failed to load assignment options.'));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [shipmentId]);
 
   const handleAssign = async (e) => {

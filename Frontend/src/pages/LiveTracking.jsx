@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, useCallback } from 'react';
 import { getAdminShipments } from '../services/adminService';
 import { getMyShipments } from '../services/customerPortalService';
 import { getProviderShipments } from '../services/providerPortalService';
-import { initSocket, joinShipmentRoom, updateLocation, getSocket, disconnectSocket } from '../services/socketService';
+import { initSocket, joinShipmentRoom, getSocket } from '../services/socketService';
 import { useAuth } from '../context/useAuth';
 import errorMessage from '../services/errorMessage';
 import Loader from '../components/common/Loader';
@@ -90,13 +90,6 @@ export default function LiveTracking() {
   const joinShipment = useCallback((shipmentId) => {
     const socket = getSocket();
     if (socket) joinShipmentRoom(socket, shipmentId);
-  }, []);
-
-  const handleLocationUpdate = useCallback((shipmentId, location) => {
-    const socket = getSocket();
-    if (socket) {
-      updateLocation(socket, { shipmentId, latitude: 0, longitude: 0, currentLocation: location });
-    }
   }, []);
 
   // Join socket room when a shipment is selected

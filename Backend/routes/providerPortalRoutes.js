@@ -11,7 +11,11 @@ const {
   updateProviderShipment,
   getProviderAnalytics,
 } = require('../controllers/providerPortalController');
-const { uploadDeliveryProof, getDeliveryProof } = require('../controllers/deliveryProofController');
+const {
+  uploadDeliveryProof,
+  getDeliveryProof,
+  downloadDeliveryProof,
+} = require('../controllers/deliveryProofController');
 
 const router = express.Router();
 
@@ -33,5 +37,6 @@ router.get('/analytics', getProviderAnalytics);
 // Delivery Proof
 router.post('/shipments/:id/delivery-proof', uploadDeliveryProof);
 router.get('/shipments/:id/delivery-proof', getDeliveryProof);
+router.get('/shipments/:id/delivery-proof/file', downloadDeliveryProof);
 
 module.exports = router;

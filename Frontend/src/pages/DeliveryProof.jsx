@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { uploadDeliveryProof, getDeliveryProof } from '../services/deliveryProofService';
+import { uploadDeliveryProof, getDeliveryProof, downloadDeliveryProof } from '../services/deliveryProofService';
 import Loader from '../components/common/Loader';
-import StatusBadge from '../components/common/StatusBadge';
 import errorMessage from '../services/errorMessage';
 
 export default function DeliveryProof() {
@@ -12,26 +11,33 @@ export default function DeliveryProof() {
   const [proof, setProof] = useState(null);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
+  const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  const loadProof = async () => {
-    try {
-      const res = await getDeliveryProof(id);
-      setProof(res.data.data);
-    } catch (err) {
-      // 404 means no proof yet, that's fine
-      if (err.response?.status !== 404) {
-        setError(errorMessage(err, 'Failed to load delivery proof.'));
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
+  const loadProof = useCallback(() => getDeliveryProof(id), [id]);
 
   useEffect(() => {
-    loadProof();
-  }, [id]);
+    let active = true;
+    loadProof()
+      .then(({ data }) => {
+        if (active) setProof(data.data);
+      })
+      .catch((err) => {
+        if (!active) return;
+        if (err.response?.status === 404) {
+          setProof(null);
+        } else {
+          setError(errorMessage(err, 'Failed to load delivery proof.'));
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [loadProof]);
 
   const handleUpload = async (e) => {
     e.preventDefault();
@@ -47,12 +53,33 @@ export default function DeliveryProof() {
     try {
       await uploadDeliveryProof(id, formData);
       setSuccess('Delivery proof uploaded successfully!');
-      setUploading(false);
       e.target.value = '';
-      setTimeout(loadProof, 500);
+      const { data } = await loadProof();
+      setProof(data.data);
     } catch (err) {
       setError(errorMessage(err, 'Failed to upload delivery proof.'));
+    } finally {
       setUploading(false);
+    }
+  };
+
+  const handleDownload = async () => {
+    setDownloading(true);
+    setError('');
+    try {
+      const { data } = await downloadDeliveryProof(id);
+      const url = URL.createObjectURL(data);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = proof.originalName || 'delivery-proof';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (err) {
+      setError(errorMessage(err, 'Failed to download delivery proof.'));
+    } finally {
+      setDownloading(false);
     }
   };
 
@@ -128,14 +155,14 @@ export default function DeliveryProof() {
                     <div className="fw-semibold d-block">{new Date(proof.uploadedAt).toLocaleString()}</div>
                   </div>
                   <div className="d-grid">
-                    <a
-                      href={`/api/delivery-proof/${id}/delivery-proof`}
+                    <button
+                      type="button"
                       className="btn btn-outline-primary"
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      onClick={handleDownload}
+                      disabled={downloading}
                     >
-                      <i className="bi bi-download me-1" />Download Proof
-                    </a>
+                      <i className="bi bi-download me-1" />{downloading ? 'Preparing download...' : 'Download Proof'}
+                    </button>
                   </div>
                 </>
               )}
