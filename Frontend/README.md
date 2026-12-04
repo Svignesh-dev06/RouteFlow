@@ -44,3 +44,5 @@ For separate Vercel project URLs, configure each project with its own root direc
 - Backend project: Root Directory `Backend`; Framework `Express`. Set `MONGO_URI`, `JWT_SECRET`, and `CORS_ORIGIN` in this project's environment variables. `CORS_ORIGIN` must exactly match the frontend origin, without a trailing slash.
 - Frontend project environment variables: set `VITE_API_URL` to `https://<backend-project>.vercel.app/api` and `VITE_SOCKET_URL` to `https://<backend-project>.vercel.app`. These are embedded during the frontend build, so redeploy the frontend after changing them.
 - Verify `https://<backend-project>.vercel.app/api/health` first. Only after it returns success, test login on the frontend.
+
+For the current production domains, `Frontend/.env.production` already sets the public API and Socket.IO URLs. If Vercel project environment variables override these values, make sure they match the same backend URL.

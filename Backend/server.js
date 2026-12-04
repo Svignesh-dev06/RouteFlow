@@ -25,9 +25,14 @@ const exportRoutes = require('./routes/exportRoutes');
 
 const app = express();
 const server = http.createServer(app);
+const allowedOrigins = [
+  ...(process.env.CORS_ORIGIN || 'http://localhost:5173').split(',').map((origin) => origin.trim()),
+  ...(process.env.VERCEL ? ['https://route-flow-self.vercel.app'] : []),
+].filter(Boolean);
+
 const io = new Server(server, {
   cors: {
-    origin: (process.env.CORS_ORIGIN || 'http://localhost:5173').split(',').map((o) => o.trim()),
+    origin: allowedOrigins,
     methods: ['GET', 'POST'],
   },
 });
@@ -73,11 +78,6 @@ io.on('connection', (socket) => {
 app.set('io', io);
 app.set('connectedUsers', connectedUsers);
 
-const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173')
-  .split(',')
-  .map((origin) => origin.trim())
-  .filter(Boolean);
-
 app.use(cors({ origin: allowedOrigins }));
 app.use(express.json({ limit: '1mb' }));
 app.use(apiLimiter);
@@ -93,23 +93,48 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use('/api', async (req, res, next) => {
+app.get('/api/health', async (req, res) => {
+  if (!process.env.JWT_SECRET) {
+    return res.status(503).json({ success: false, message: 'Backend JWT_SECRET is not configured.' });
+  }
+  if (!process.env.MONGO_URI) {
+    return res.status(503).json({ success: false, message: 'Backend MONGO_URI is not configured.' });
+  }
+
   try {
-    if (!process.env.JWT_SECRET) {
-      throw new Error('JWT_SECRET is not configured.');
-    }
     await connectDB();
-    next();
   } catch (error) {
-    next(error);
+    console.error('MongoDB health check failed:', error.name || 'DatabaseError');
+    return res.status(503).json({
+      success: false,
+      message: 'MongoDB connection failed. Check Atlas credentials and Vercel network access.',
+    });
+  }
+
+  return res.status(200).json({
+    success: true,
+    message: 'RouteFlow API and database are ready',
+    timestamp: new Date().toISOString(),
+  });
+});
+
+app.use('/api', async (req, res, next) => {
+  if (!process.env.JWT_SECRET) {
+    return res.status(503).json({ success: false, message: 'Backend JWT_SECRET is not configured.' });
+  }
+  if (!process.env.MONGO_URI) {
+    return res.status(503).json({ success: false, message: 'Backend MONGO_URI is not configured.' });
+  }
+
+  try {
+    await connectDB();
+    return next();
+  } catch (error) {
+    return next(error);
   }
 });
 
 // API routes
-app.get('/api/health', (req, res) => {
-  res.status(200).json({ success: true, message: 'RouteFlow API is running', timestamp: new Date().toISOString() });
-});
-
 app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/public', publicRoutes);
 app.use('/api/customer', customerPortalRoutes);
