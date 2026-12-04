@@ -25,3 +25,13 @@ Registration creates manager accounts. Admins and managers can change logistics 
 - When frontend and API use different origins, provide `VITE_API_URL` (the backend URL ending in `/api`) and `VITE_SOCKET_URL` (the backend origin) at frontend build time. See `Frontend/.env.example`. For a same-origin reverse proxy, leave both unset and route `/api` and Socket.IO traffic to the backend.
 - Delivery-proof uploads are stored on local disk under `Backend/uploads/delivery-proofs`. Use a persistent volume mounted there; ephemeral hosting filesystems will lose uploaded proofs on restart or redeploy.
 - Verify the deployed backend with `/api/health` and test registration/login, each role's portal, shipment assignment, tracking updates, delivery-proof upload/download, and direct refresh of nested frontend routes.
+
+### Deploy this repository with Vercel Services
+
+The root `vercel.json` configures one Vercel multi-service project: `/api/*` and `/socket.io/*` go to the Express backend, while the frontend handles page routes and its SPA fallback.
+
+1. In Vercel, import the repository as a **multi-service project** and keep the project root at the repository root. Do not select either detected subfolder as the project root.
+2. Set `MONGO_URI`, `JWT_SECRET`, and `CORS_ORIGIN` in the Vercel project environment variables for Preview and Production. Set `CORS_ORIGIN` to the deployed site origin, such as `https://your-project.vercel.app`.
+3. Redeploy after setting the variables. Open `/api/health` on the deployed domain, then test `/`, `/faq`, `/login`, and one nested page directly.
+
+Vercel's filesystem is temporary. Delivery-proof files are written under `/tmp` there, so they are not durable across instance restarts; use external object storage before relying on proof uploads in production.

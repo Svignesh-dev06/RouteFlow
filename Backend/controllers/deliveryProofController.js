@@ -1,10 +1,12 @@
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
 const multer = require('multer');
 const Shipment = require('../models/Shipment');
 const { sendEmail } = require('../utils/emailService');
 
-const uploadDir = path.join(__dirname, '../uploads/delivery-proofs');
+const uploadDir = process.env.UPLOAD_DIR
+  || path.join(process.env.VERCEL ? os.tmpdir() : path.join(__dirname, '../uploads'), 'delivery-proofs');
 if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }

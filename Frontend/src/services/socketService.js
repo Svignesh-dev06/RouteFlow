@@ -5,7 +5,7 @@ let socket = null;
 export const initSocket = (userId) => {
   if (!socket) {
     socket = io(import.meta.env.VITE_SOCKET_URL || undefined, {
-      transports: ['websocket', 'polling'],
+      transports: ['websocket'],
     });
     socket.on('connect', () => {
       if (userId) {
