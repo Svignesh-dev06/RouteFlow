@@ -35,3 +35,12 @@ The root `vercel.json` configures one Vercel multi-service project: `/api/*` and
 3. Redeploy after setting the variables. Open `/api/health` on the deployed domain, then test `/`, `/faq`, `/login`, and one nested page directly.
 
 Vercel's filesystem is temporary. Delivery-proof files are written under `/tmp` there, so they are not durable across instance restarts; use external object storage before relying on proof uploads in production.
+
+### Deploy frontend and backend as separate Vercel projects
+
+For separate Vercel project URLs, configure each project with its own root directory:
+
+- Frontend project: Root Directory `Frontend`; Build Command `npm run build`; Output Directory `dist`. `Frontend/vercel.json` provides the React Router fallback for direct page refreshes.
+- Backend project: Root Directory `Backend`; Framework `Express`. Set `MONGO_URI`, `JWT_SECRET`, and `CORS_ORIGIN` in this project's environment variables. `CORS_ORIGIN` must exactly match the frontend origin, without a trailing slash.
+- Frontend project environment variables: set `VITE_API_URL` to `https://<backend-project>.vercel.app/api` and `VITE_SOCKET_URL` to `https://<backend-project>.vercel.app`. These are embedded during the frontend build, so redeploy the frontend after changing them.
+- Verify `https://<backend-project>.vercel.app/api/health` first. Only after it returns success, test login on the frontend.
