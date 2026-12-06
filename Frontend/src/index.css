@@ -602,21 +602,17 @@ h1, h2, h3, h4, h5, h6 {
 .hero-section {
   position: relative;
   isolation: isolate;
-  min-height: clamp(600px, 80vh, 820px);
+  width: 100%;
+  aspect-ratio: 16 / 9;
   margin: 0;
   overflow: hidden;
-  display: flex;
-  align-items: center;
-  border-radius: 0;
   background: #152334;
-  color: #fff;
 }
 
 .hero-visual,
 .hero-slides,
 .hero-slide,
-.hero-slide-image,
-.hero-image-shade {
+.hero-slide-image {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -643,52 +639,27 @@ h1, h2, h3, h4, h5, h6 {
   visibility: visible;
   transform: translateX(-100%);
 }
-.hero-slide-image { display: block; object-fit: cover; object-position: center; }
-.hero-image-shade {
-  background: linear-gradient(90deg, rgba(8, 20, 35, .52) 0%, rgba(8, 20, 35, .3) 50%, rgba(8, 20, 35, .06) 100%);
+.hero-slide-image {
+  display: block;
+  object-fit: contain;
+  object-position: center;
 }
-.hero-content-wrap {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  padding-top: 150px;
-  padding-bottom: 150px;
+.hero-actions-bar {
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
 }
-.hero-content { max-width: 590px; }
-.hero-title {
-  max-width: 600px;
-  color: #fff;
-  font-size: clamp(2.8rem, 6vw, 5rem);
-  font-weight: 800;
-  line-height: 1.02;
-  letter-spacing: -.045em;
-  margin: 0 0 18px;
-  text-wrap: balance;
-}
-.hero-description {
-  max-width: 440px;
-  color: rgba(255, 255, 255, .9);
-  font-size: clamp(1rem, 1.4vw, 1.12rem);
-  line-height: 1.6;
-  margin: 0 0 28px;
-}
-.hero-content .btn-light { color: #18314e; font-weight: 700; }
-.hero-content .btn-outline-light { border-color: rgba(255,255,255,.78); font-weight: 600; }
-.hero-image-footer {
-  position: absolute;
-  z-index: 2;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  min-height: 78px;
-  padding: 18px clamp(24px, 6vw, 80px);
+.hero-actions {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  color: #fff;
-  font-weight: 700;
-  background: linear-gradient(0deg, rgba(8, 18, 29, .62), transparent);
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+.hero-action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 .hero-slider-controls { display: flex; align-items: center; gap: 8px; }
 .hero-slider-dot {
@@ -697,22 +668,30 @@ h1, h2, h3, h4, h5, h6 {
   border: 0;
   border-radius: 999px;
   padding: 0;
-  background: rgba(255, 255, 255, .58);
+  background: rgba(var(--primary-rgb), .28);
   cursor: pointer;
   transition: width 200ms ease, background-color 200ms ease;
 }
-.hero-slider-dot.active { width: 34px; background: #fff; }
-.hero-slider-dot:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.hero-slider-dot.active { width: 34px; background: var(--color-primary); }
+.hero-slider-dot:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 4px; }
+
+@media (min-width: 1200px) {
+  .hero-section {
+    aspect-ratio: auto;
+    height: min(56.25vw, calc(100svh - var(--navbar-height)));
+  }
+  .hero-slide-image { object-fit: cover; }
+}
 
 @media (max-width: 767.98px) {
-  .hero-section { min-height: 720px; border-radius: 0; }
-  .hero-content-wrap { padding-top: 150px; padding-bottom: 128px; }
-  .hero-title { font-size: clamp(2.65rem, 12vw, 4.15rem); }
-  .hero-image-footer { min-height: 64px; padding: 14px 20px; }
+  .hero-actions { flex-wrap: wrap; }
+  .hero-action-buttons { width: 100%; }
+  .hero-action-buttons .btn { flex: 1 1 0; white-space: nowrap; }
+  .hero-slider-controls { margin-left: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-slide, .hero-slide-image, .hero-slider-dot { transition-duration: .01ms; }
+  .hero-slide, .hero-slider-dot { transition-duration: .01ms; }
 }
 
 .hero-media-frame {
@@ -1523,8 +1502,13 @@ h1, h2, h3, h4, h5, h6 {
 
 @media (max-width: 767.98px) {
   .faq-page-hero {
-    min-height: 680px;
-    padding: 40px 0;
+    min-height: 0;
+    align-items: flex-end;
+    padding: clamp(180px, 28svh, 240px) 0 36px;
+  }
+
+  .faq-page-hero::before {
+    background: linear-gradient(180deg, rgba(8, 20, 35, .04) 0%, rgba(8, 20, 35, .22) 30%, rgba(8, 20, 35, .88) 76%, rgba(8, 20, 35, .94) 100%);
   }
 
   .faq-page-hero-image {

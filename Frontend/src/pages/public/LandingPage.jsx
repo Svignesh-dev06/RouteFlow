@@ -5,10 +5,10 @@ import { useAuth } from '../../context/useAuth';
 import errorMessage from '../../services/errorMessage';
 import ImageWithFallback from '../../components/common/ImageWithFallback';
 import { FAQS } from '../../data/faqs';
-import boxCargoImage from '../../Hero images/box images.avif';
-import shipmentCheckImage from '../../Hero images/checking.jpg';
-import freightTruckImage from '../../Hero images/truck.avif';
-import whiteTruckImage from '../../Hero images/white trcuk.avif';
+import customerSupportImage from '../../New-Hero-Images/Gemini_Generated_Image_9rdrd19rdrd19rdr.png';
+import optimizedRoutesImage from '../../New-Hero-Images/Gemini_Generated_Image_bo5hfbbo5hfbbo5h.png';
+import protectedCargoImage from '../../New-Hero-Images/Gemini_Generated_Image_dzxqvgdzxqvgdzxq.png';
+import onTimeDeliveryImage from '../../New-Hero-Images/Gemini_Generated_Image_wvwd2hwvwd2hwvwd.png';
 import serviceImage from '../../services/service.avif';
 
 const SERVICES = [
@@ -68,28 +68,24 @@ const VEHICLE_CATEGORIES = [
 
 const HERO_IMAGES = [
   {
-    id: 'shipment-check',
-    src: shipmentCheckImage,
-    alt: 'Logistics worker checking a shipment beside freight trucks',
-    caption: 'Shipment tracking',
+    id: 'optimized-routes',
+    src: optimizedRoutesImage,
+    alt: 'Faster, optimized freight routes',
   },
   {
-    id: 'freight-truck',
-    src: freightTruckImage,
-    alt: 'Freight truck on the road',
-    caption: 'Heavy freight',
+    id: 'protected-cargo',
+    src: protectedCargoImage,
+    alt: 'Safer, protected cargo',
   },
   {
-    id: 'white-truck',
-    src: whiteTruckImage,
-    alt: 'White freight truck carrying goods',
-    caption: 'Road transport',
+    id: 'on-time-delivery',
+    src: onTimeDeliveryImage,
+    alt: 'On-time, predictable delivery',
   },
   {
-    id: 'cargo-boxes',
-    src: boxCargoImage,
-    alt: 'Shipment boxes prepared for transport',
-    caption: 'Cargo handling',
+    id: 'customer-support',
+    src: customerSupportImage,
+    alt: '24/7 customer support',
   },
 ];
 
@@ -192,10 +188,8 @@ export default function LandingPage() {
         </div>
       )}
 
-      {/* Full-bleed freight hero slider */}
-      <section
-        className="hero-section"
-        aria-label="Freight services"
+      <div
+        className="hero-carousel"
         onMouseEnter={() => setIsHeroPaused(true)}
         onMouseLeave={() => setIsHeroPaused(false)}
         onFocus={() => setIsHeroPaused(true)}
@@ -203,51 +197,47 @@ export default function LandingPage() {
           if (!event.currentTarget.contains(event.relatedTarget)) setIsHeroPaused(false);
         }}
       >
-        <div className="hero-visual" aria-hidden="true">
-          <div className="hero-slides">
-            {HERO_IMAGES.map((img, idx) => (
-              <div
-                className={`hero-slide${activeHeroIndex === idx ? ' active' : ''}${previousHeroIndex === idx ? ' previous' : ''}`}
-                key={img.id}
-              >
-                <img src={img.src} alt="" className="hero-slide-image" loading={idx === 0 ? 'eager' : 'lazy'} />
-              </div>
-            ))}
+        <section className="hero-section" aria-label="Freight services">
+          <div className="hero-visual">
+            <div className="hero-slides">
+              {HERO_IMAGES.map((img, idx) => (
+                <div
+                  className={`hero-slide${activeHeroIndex === idx ? ' active' : ''}${previousHeroIndex === idx ? ' previous' : ''}`}
+                  key={img.id}
+                >
+                  <img src={img.src} alt={img.alt} className="hero-slide-image" loading={idx === 0 ? 'eager' : 'lazy'} />
+                </div>
+              ))}
+            </div>
           </div>
-          <div className="hero-image-shade" />
-        </div>
-        <div className="container hero-content-wrap">
-          <div className="hero-content">
-            <h1 className="hero-title">Freight made simple.</h1>
-            <p className="hero-description">Book and track your shipments with RouteFlow.</p>
-            <div className="d-flex flex-wrap gap-3">
-              <button type="button" className="btn btn-light px-4 py-2" onClick={handleBookCta}>
+        </section>
+        <div className="hero-actions-bar">
+          <div className="container hero-actions">
+            <div className="hero-action-buttons">
+              <button type="button" className="btn btn-primary px-4 py-2" onClick={handleBookCta}>
                 <i className="bi bi-box-seam me-2" />Book Transportation
               </button>
-              <Link to="/track" className="btn btn-outline-light px-4 py-2">Track Shipment</Link>
+              <Link to="/track" className="btn btn-outline-primary px-4 py-2">Track Shipment</Link>
+            </div>
+            <div className="hero-slider-controls" aria-label="Choose hero image">
+              {HERO_IMAGES.map((img, idx) => (
+                <button
+                  key={img.id}
+                  type="button"
+                  className={`hero-slider-dot ${activeHeroIndex === idx ? 'active' : ''}`}
+                  onClick={() => {
+                    if (idx === activeHeroIndex) return;
+                    setPreviousHeroIndex(activeHeroIndex);
+                    setActiveHeroIndex(idx);
+                  }}
+                  aria-label={`Show ${img.alt}`}
+                  aria-pressed={activeHeroIndex === idx}
+                />
+              ))}
             </div>
           </div>
         </div>
-        <div className="hero-image-footer container">
-          <span>{HERO_IMAGES[activeHeroIndex].caption}</span>
-          <div className="hero-slider-controls" aria-label="Choose hero image">
-            {HERO_IMAGES.map((img, idx) => (
-              <button
-                key={img.id}
-                type="button"
-                className={`hero-slider-dot ${activeHeroIndex === idx ? 'active' : ''}`}
-                onClick={() => {
-                  if (idx === activeHeroIndex) return;
-                  setPreviousHeroIndex(activeHeroIndex);
-                  setActiveHeroIndex(idx);
-                }}
-                aria-label={`Show ${img.caption}`}
-                aria-pressed={activeHeroIndex === idx}
-              />
-            ))}
-          </div>
-        </div>
-      </section>
+      </div>
 
       {/* Quick Waybill Lookup */}
       <section id="shipment-tracking" className="tracking-callout" aria-label="Track a shipment">
