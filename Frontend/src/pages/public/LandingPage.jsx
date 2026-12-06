@@ -4,6 +4,7 @@ import { getPublicProviders, getPublicStats, submitContactInquiry } from '../../
 import { useAuth } from '../../context/useAuth';
 import errorMessage from '../../services/errorMessage';
 import ImageWithFallback from '../../components/common/ImageWithFallback';
+import BrandLoader from '../../components/common/BrandLoader';
 import { FAQS } from '../../data/faqs';
 import customerSupportImage from '../../New-Hero-Images/Gemini_Generated_Image_9rdrd19rdrd19rdr.png';
 import optimizedRoutesImage from '../../New-Hero-Images/Gemini_Generated_Image_bo5hfbbo5hfbbo5h.png';
@@ -182,6 +183,30 @@ export default function LandingPage() {
   const [contactStatus, setContactStatus] = useState({ type: '', text: '' });
   const [sendingContact, setSendingContact] = useState(false);
   const [heroSlide, setHeroSlide] = useState({ activeIndex: 0, previousIndex: null });
+  const [imagesLoaded, setImagesLoaded] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+
+    const preloadImage = (src) =>
+      new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve();
+        img.onerror = () => resolve();
+        img.src = src;
+      });
+
+    const preloadAll = async () => {
+      for (const img of HERO_IMAGES) {
+        if (!active) return;
+        await preloadImage(img.src);
+      }
+      if (active) setImagesLoaded(true);
+    };
+
+    preloadAll();
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     if (HERO_IMAGES.length <= 1) return undefined;
@@ -244,6 +269,14 @@ export default function LandingPage() {
       ? Math.round(parsedQuoteWeight * (quoteProvider.baseRatePerKg || 45))
       : null;
 
+  if (!imagesLoaded) {
+    return (
+      <div className="hero-preloader">
+        <BrandLoader text="" />
+      </div>
+    );
+  }
+
   return (
     <>
       {stats?.announcementBanner && (
@@ -262,7 +295,7 @@ export default function LandingPage() {
                   className={`hero-slide${heroSlide.activeIndex === idx ? ' active' : ''}${heroSlide.previousIndex === idx ? ' previous' : ''}`}
                   key={img.id}
                 >
-                  <img src={img.src} alt={img.alt} className="hero-slide-image" loading={idx === 0 ? 'eager' : 'lazy'} />
+                  <img src={img.src} alt={img.alt} className="hero-slide-image" loading="eager" />
                 </div>
               ))}
             </div>

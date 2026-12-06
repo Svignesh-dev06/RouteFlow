@@ -1815,6 +1815,20 @@ h1, h2, h3, h4, h5, h6 {
   50% { opacity: 0.55; }
 }
 
+/* ── Hero Preloader Overlay ───────────────────────────────────── */
+.hero-preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: var(--color-background);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100vw;
+  height: 100vh;
+}
+
 .support-chat-launcher {
   position: fixed;
   right: 20px;
