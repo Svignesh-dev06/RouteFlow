@@ -42,7 +42,6 @@ export default function Dashboard() {
     <>
       <div className="page-header">
         <h4>Welcome back 👋</h4>
-        <p className="text-muted small mb-0">Here's what's happening with your fleet today.</p>
       </div>
 
       {/* KPI Cards */}

@@ -51,7 +51,6 @@ export default function CustomerShipments() {
       <div className="page-header d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div>
           <h4 className="mb-1">My Shipments</h4>
-          <p className="text-muted small mb-0">View shipment history, carrier assignments, and delivery timelines.</p>
         </div>
         <Link to="/customer/book-shipment" className="btn btn-primary btn-sm">
           <i className="bi bi-plus-lg me-1" />Book New Shipment

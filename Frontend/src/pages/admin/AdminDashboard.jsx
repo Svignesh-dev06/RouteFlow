@@ -62,7 +62,6 @@ export default function AdminDashboard() {
       <div className="page-header d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div>
           <h4 className="mb-1">Platform Command Center</h4>
-          <p className="text-muted small mb-0">Global visibility across customers, logistics providers, fleet resources, and live shipments.</p>
         </div>
         <div className="d-flex gap-2">
           <Link to="/admin/providers" className="btn btn-outline-primary btn-sm">

@@ -59,7 +59,6 @@ export default function ProviderSettings() {
     <>
       <div className="page-header">
         <h4 className="mb-1">Provider Settings</h4>
-        <p className="text-muted small mb-0">Configure dispatch availability, operating hours, and security.</p>
       </div>
 
       <div className="row g-4">

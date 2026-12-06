@@ -131,7 +131,6 @@ export default function ProviderQuotations() {
       <PageHeader
         eyebrow="Commercial Proposals"
         title="Quotation Management"
-        subtitle="Review incoming freight quote requests and issue binding price proposals to customers."
       />
 
       <ErrorState message={error} />

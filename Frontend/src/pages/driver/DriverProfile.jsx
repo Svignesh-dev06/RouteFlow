@@ -69,7 +69,7 @@ export default function DriverProfile() {
       <PageHeader
         eyebrow="Driver Account"
         title="Driver Profile & Availability"
-        subtitle={driver?.provider ? `Fleet Carrier: ${driver.provider.companyName}` : 'Update your contact details and duty status.'}
+        subtitle={driver?.provider ? `Fleet Carrier: ${driver.provider.companyName}` : undefined}
       />
 
       <div className="row g-4">

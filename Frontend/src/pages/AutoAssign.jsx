@@ -88,9 +88,6 @@ export default function AutoAssign() {
       <div className="page-header d-flex justify-content-between align-items-center">
         <div>
           <h4 className="mb-1">Auto-Assign Shipment</h4>
-          <p className="text-muted small mb-0">
-            Smart-dispatch {shipment.trackingId} with recommended provider, driver, vehicle, and route.
-          </p>
         </div>
         <StatusBadge status={shipment.status} />
       </div>
@@ -156,7 +153,6 @@ export default function AutoAssign() {
                         <option key={d._id} value={d._id}>{d.name} — {d.availability}</option>
                       ))}
                     </select>
-                    <div className="form-text text-muted small">Select an available driver from fleet</div>
                   </div>
                   <div className="col-md-6">
                     <label className="form-label small fw-semibold">Vehicle</label>
@@ -166,7 +162,6 @@ export default function AutoAssign() {
                         <option key={v._id} value={v._id}>{v.registrationNumber} — {v.brand} {v.model} ({v.capacityKg} kg)</option>
                       ))}
                     </select>
-                    <div className="form-text text-muted small">Select an active vehicle from fleet</div>
                   </div>
                   <div className="col-md-6">
                     <label className="form-label small fw-semibold">Route</label>

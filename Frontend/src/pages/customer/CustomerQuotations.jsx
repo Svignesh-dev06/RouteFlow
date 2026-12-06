@@ -168,7 +168,6 @@ export default function CustomerQuotations() {
       <PageHeader
         eyebrow="Freight Proposals"
         title="Freight Quotations"
-        subtitle="Request custom rate quotes for heavy or specialized freight and convert approved quotes directly into shipments."
         actions={
           <button type="button" className="btn btn-primary btn-sm" onClick={() => setShowModal(true)}>
             <i className="bi bi-plus-lg me-1" />Request Quote

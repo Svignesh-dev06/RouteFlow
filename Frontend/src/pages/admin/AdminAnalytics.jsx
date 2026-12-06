@@ -27,7 +27,6 @@ export default function AdminAnalytics() {
     <>
       <div className="page-header">
         <h4 className="mb-1">Platform Analytics</h4>
-        <p className="text-muted small mb-0">Macro shipment velocity, carrier performance leaderboard, and service mix.</p>
       </div>
 
       <div className="row g-3 mb-4">

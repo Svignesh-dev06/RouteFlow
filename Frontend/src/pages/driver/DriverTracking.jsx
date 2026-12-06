@@ -77,7 +77,6 @@ export default function DriverTracking() {
       <PageHeader
         eyebrow="Field Navigation"
         title="Navigation & Checkpoint Updates"
-        subtitle="Select your active trip and transmit real checkpoint locations to dispatch and customers."
       />
 
       <ErrorState message={error} />

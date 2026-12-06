@@ -95,7 +95,6 @@ export default function Register() {
         </div>
 
         <h4 className="fw-bold mb-1">Create your RouteFlow account</h4>
-        <p className="text-muted small mb-0">Start with your account details, then add your shipping or company profile.</p>
 
         <div className="auth-progress" aria-label={`Registration step ${step} of 2`}>
           <div className={`auth-progress-step ${step === 1 ? 'active' : 'complete'}`}>
@@ -122,7 +121,6 @@ export default function Register() {
                 >
                   <i className="bi bi-box-seam fs-5 d-block mb-1" />
                   <span className="fw-bold">Customer</span>
-                  <span className="d-block text-muted small">Book and track freight shipments</span>
                 </button>
               </div>
               <div className="col-sm-6">
@@ -134,7 +132,6 @@ export default function Register() {
                 >
                   <i className="bi bi-truck fs-5 d-block mb-1" />
                   <span className="fw-bold">Logistics Provider</span>
-                  <span className="d-block text-muted small">Manage fleet and fulfill orders</span>
                 </button>
               </div>
             </div>

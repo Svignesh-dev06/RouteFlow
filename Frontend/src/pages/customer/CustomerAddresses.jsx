@@ -85,7 +85,6 @@ export default function CustomerAddresses() {
       <div className="page-header d-flex justify-content-between align-items-center">
         <div>
           <h4 className="mb-1">Saved Addresses</h4>
-          <p className="text-muted small mb-0">Save frequent pickup and delivery locations for faster booking.</p>
         </div>
         <button className="btn btn-primary btn-sm" onClick={openNew}>
           <i className="bi bi-plus-lg me-1" />Add Address

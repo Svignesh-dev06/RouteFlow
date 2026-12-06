@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FAQS } from '../../data/faqs';
+import informationImage from '../../services/infromation.avif';
 
 const ALL_TOPICS = 'All topics';
 
@@ -18,25 +19,33 @@ export default function FAQPage() {
   return (
     <div className="faq-page">
       <header className="faq-page-hero">
+        <img className="faq-page-hero-image" src={informationImage} alt="" />
         <div className="container">
-          <span className="faq-page-eyebrow"><i className="bi bi-life-preserver" /> RouteFlow help center</span>
-          <h1>How can we help?</h1>
-          <p>Find clear answers about bookings, shipment tracking, provider onboarding, and your account.</p>
-          <label className="faq-search">
-            <i className="bi bi-search" aria-hidden="true" />
-            <input
-              type="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search questions or topics"
-              aria-label="Search frequently asked questions"
-            />
-            {search && (
-              <button type="button" onClick={() => setSearch('')} aria-label="Clear FAQ search">
-                <i className="bi bi-x-lg" />
-              </button>
-            )}
-          </label>
+          <div className="faq-page-hero-content">
+            <span className="faq-page-eyebrow"><i className="bi bi-life-preserver" /> RouteFlow help center</span>
+            <h1>How can we help?</h1>
+            <p>Find clear answers about bookings, shipment tracking, provider onboarding, and your account.</p>
+            <label className="faq-search">
+              <i className="bi bi-search" aria-hidden="true" />
+              <input
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search questions or topics"
+                aria-label="Search frequently asked questions"
+              />
+              {search && (
+                <button type="button" onClick={() => setSearch('')} aria-label="Clear FAQ search">
+                  <i className="bi bi-x-lg" />
+                </button>
+              )}
+            </label>
+            <div className="faq-page-highlights" aria-label="Popular help topics">
+              <span><i className="bi bi-box-seam" /> Booking &amp; shipping</span>
+              <span><i className="bi bi-geo-alt" /> Shipment tracking</span>
+              <span><i className="bi bi-building-check" /> Provider onboarding</span>
+            </div>
+          </div>
         </div>
       </header>
 

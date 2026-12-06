@@ -91,7 +91,6 @@ export default function ProviderProfile() {
       <div className="page-header d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div>
           <h4 className="mb-1">Provider Company Profile</h4>
-          <p className="text-muted small mb-0">Keep your carrier credentials, service capabilities, and pricing up to date.</p>
         </div>
         {provider && <StatusBadge status={provider.status} />}
       </div>

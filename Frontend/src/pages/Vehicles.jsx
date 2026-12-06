@@ -152,7 +152,6 @@ export default function Vehicles() {
       <PageHeader
         eyebrow="Fleet Inventory"
         title={isAdmin ? 'Platform Vehicles' : 'Vehicle Management'}
-        subtitle={isAdmin ? 'Monitor vehicles across all logistics providers' : 'Add, edit, and maintain your delivery fleet'}
         actions={
           canManage && (
             <button type="button" className="btn btn-primary btn-sm" onClick={openCreate}>

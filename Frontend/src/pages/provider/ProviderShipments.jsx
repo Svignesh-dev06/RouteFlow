@@ -121,11 +121,6 @@ export default function ProviderShipments({ historyOnly = false }) {
     <>
       <div className="page-header">
         <h4 className="mb-1">{historyOnly ? 'Shipment History' : 'Assigned Shipments'}</h4>
-        <p className="text-muted small mb-0">
-          {historyOnly
-            ? 'Review completed and closed shipments with their recorded delivery timelines.'
-            : 'Assign drivers, vehicles, and routes, and update live delivery progress.'}
-        </p>
       </div>
 
       {error && <div className="alert alert-danger">{error}</div>}

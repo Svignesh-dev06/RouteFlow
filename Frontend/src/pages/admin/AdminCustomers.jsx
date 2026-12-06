@@ -91,7 +91,6 @@ export default function AdminCustomers() {
       <div className="page-header d-flex justify-content-between align-items-center">
         <div>
           <h4 className="mb-1">Customer Management</h4>
-          <p className="text-muted small mb-0">Manage registered shippers, shipment counts, and account status.</p>
         </div>
         <button className="btn btn-primary btn-sm" onClick={openCreate}><i className="bi bi-plus-lg me-1" />Add Customer</button>
       </div>

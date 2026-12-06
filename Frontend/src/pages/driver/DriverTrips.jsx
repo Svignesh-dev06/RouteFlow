@@ -35,7 +35,6 @@ export default function DriverTrips() {
       <PageHeader
         eyebrow="Dispatch Schedule"
         title="Assigned Trips"
-        subtitle="Open any trip to confirm pickup, post transit checkpoints, or upload proof of delivery."
       />
 
       <ErrorState message={error} />

@@ -26,7 +26,6 @@ export default function ProviderAnalytics() {
     <>
       <div className="page-header">
         <h4 className="mb-1">Delivery Performance &amp; Analytics</h4>
-        <p className="text-muted small mb-0">Track shipment throughput, transit speed, and fleet utilization.</p>
       </div>
 
       <div className="row g-3 mb-4">

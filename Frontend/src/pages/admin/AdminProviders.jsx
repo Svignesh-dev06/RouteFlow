@@ -68,7 +68,6 @@ export default function AdminProviders() {
     <>
       <div className="page-header">
         <h4 className="mb-1">Logistics Providers &amp; Approvals</h4>
-        <p className="text-muted small mb-0">Verify provider credentials, approve pending applications, and monitor fleet metrics.</p>
       </div>
 
       {error && <div className="alert alert-danger">{error}</div>}

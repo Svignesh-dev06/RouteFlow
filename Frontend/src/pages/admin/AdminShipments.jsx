@@ -99,7 +99,6 @@ export default function AdminShipments() {
     <>
       <div className="page-header">
         <h4 className="mb-1">Platform Shipments Monitor</h4>
-        <p className="text-muted small mb-0">Monitor all bookings, carrier assignments, and delivery statuses across RouteFlow.</p>
       </div>
 
       {error && <div className="alert alert-danger">{error}</div>}

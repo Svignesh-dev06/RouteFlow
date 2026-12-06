@@ -29,7 +29,6 @@ export default function CustomerDashboard() {
       <div className="page-header d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
           <h4 className="mb-1">Welcome, {customer?.name}</h4>
-          <p className="text-muted small mb-0">Monitor your bookings, live deliveries, and shipping spend.</p>
         </div>
         <div className="d-flex gap-2">
           <Link to="/customer/tracking" className="btn btn-outline-primary btn-sm">

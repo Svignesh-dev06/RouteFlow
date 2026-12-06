@@ -127,7 +127,7 @@ export default function Shipments() {
   return (
     <>
       <div className="page-header d-flex justify-content-between align-items-center">
-        <div><h4 className="mb-1">Shipments</h4><p className="text-muted small mb-0">Track and manage all shipments</p></div>
+        <div><h4 className="mb-1">Shipments</h4></div>
         {canManage && <button className="btn btn-primary btn-sm" onClick={openCreate}><i className="bi bi-plus-lg me-1" />New Shipment</button>}
       </div>
 

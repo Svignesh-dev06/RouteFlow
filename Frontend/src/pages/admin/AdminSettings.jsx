@@ -73,7 +73,6 @@ export default function AdminSettings() {
     <>
       <div className="page-header">
         <h4 className="mb-1">Platform Settings</h4>
-        <p className="text-muted small mb-0">Configure global pricing rules, provider onboarding policy, and announcements.</p>
       </div>
 
       <div className="row g-4">

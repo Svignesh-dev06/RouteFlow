@@ -79,7 +79,6 @@ export default function CustomerSupport() {
     <>
       <div className="page-header">
         <h4 className="mb-1">Customer Support</h4>
-        <p className="text-muted small mb-0">Open a support ticket or follow up with RouteFlow support.</p>
       </div>
 
       {error && <div className="alert alert-danger">{error}</div>}

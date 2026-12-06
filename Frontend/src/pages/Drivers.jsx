@@ -135,7 +135,6 @@ export default function Drivers() {
       <PageHeader
         eyebrow="Fleet Personnel"
         title={isAdmin ? 'Platform Drivers' : 'Driver Management'}
-        subtitle={isAdmin ? 'Monitor and manage drivers across all carriers' : 'Manage drivers and optionally enable their Driver Mobile Portal login'}
         actions={
           canManage && (
             <button type="button" className="btn btn-primary btn-sm" onClick={openCreate}>

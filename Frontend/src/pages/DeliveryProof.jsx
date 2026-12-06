@@ -90,7 +90,6 @@ export default function DeliveryProof() {
       <div className="page-header d-flex justify-content-between align-items-center">
         <div>
           <h4 className="mb-1">Delivery Proof</h4>
-          <p className="text-muted small mb-0">Upload signed delivery receipt or proof-of-delivery document.</p>
         </div>
         <button className="btn btn-secondary" onClick={() => navigate('/provider/shipments')}>
           <i className="bi bi-arrow-left me-1" />Back to Shipments
@@ -108,9 +107,6 @@ export default function DeliveryProof() {
               Upload Delivery Proof
             </div>
             <div className="card-body">
-              <p className="text-muted small mb-3">
-                Accepted formats: JPEG, PNG, PDF (max 10MB). Once uploaded, the shipment will be marked as <strong>Delivered</strong> and the customer will be notified.
-              </p>
               <form onSubmit={handleUpload}>
                 <div className="mb-4">
                   <label className="form-label small fw-semibold d-block mb-2">Select File <span className="text-danger">*</span></label>
@@ -121,7 +117,6 @@ export default function DeliveryProof() {
                     onChange={handleUpload}
                     disabled={uploading}
                   />
-                  <div className="form-text text-muted small">Choose a delivery receipt or POD document</div>
                 </div>
                 <button type="button" className="btn btn-outline-secondary" onClick={() => navigate('/provider/shipments')}>
                   Cancel

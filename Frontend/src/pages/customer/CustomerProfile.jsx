@@ -70,7 +70,6 @@ export default function CustomerProfile() {
     <>
       <div className="page-header">
         <h4 className="mb-1">Customer Profile</h4>
-        <p className="text-muted small mb-0">Manage your contact information and account security.</p>
       </div>
 
       <div className="row g-4">

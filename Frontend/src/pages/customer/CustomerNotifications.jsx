@@ -58,7 +58,6 @@ export default function CustomerNotifications() {
       <div className="page-header d-flex flex-wrap justify-content-between align-items-end gap-3">
         <div>
           <h4>Notifications</h4>
-          <p className="text-muted small">Shipment updates and account messages from your RouteFlow workspace.</p>
         </div>
         {unreadCount > 0 && (
           <button type="button" className="btn btn-outline-primary btn-sm" onClick={markAllRead} disabled={updating}>

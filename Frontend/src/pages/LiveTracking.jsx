@@ -141,7 +141,6 @@ export default function LiveTracking() {
       <PageHeader
         eyebrow="Dispatch Visibility"
         title="Live Shipment Tracking"
-        subtitle="Monitor active shipments using carrier and driver reported checkpoints."
         actions={
           <div className="d-flex flex-wrap align-items-center gap-2">
             <span className={`badge ${socketActive ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'} px-3 py-2`}>

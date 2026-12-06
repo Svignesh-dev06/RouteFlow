@@ -104,7 +104,6 @@ export default function BookShipment() {
     <>
       <div className="page-header">
         <h4 className="mb-1">Book a Shipment</h4>
-        <p className="text-muted small mb-0">Enter pickup and delivery locations, cargo details, and select a verified logistics provider.</p>
       </div>
 
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
@@ -205,7 +204,6 @@ export default function BookShipment() {
             {/* Step 3: Available Logistics Providers */}
             <div className="rf-card p-4">
               <h6 className="fw-bold mb-1"><span className="badge bg-primary me-2">3</span>Choose Logistics Provider</h6>
-              <p className="text-muted small mb-3">Select an approved carrier below, or leave unassigned to broadcast to the RouteFlow carrier network.</p>
 
               <div className="d-grid gap-2">
                 <label className={`p-3 rounded border d-flex justify-content-between align-items-center ${form.providerId === '' ? 'border-primary bg-primary-subtle bg-opacity-25' : ''}`} style={{ cursor: 'pointer' }}>

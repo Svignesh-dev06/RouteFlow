@@ -176,9 +176,6 @@ export default function DriverTripDetail() {
           {/* Proof of Delivery */}
           <div className="rf-card p-4">
             <h6 className="fw-bold mb-2">Proof of Delivery (POD)</h6>
-            <p className="text-muted small mb-3">
-              Upload a signed delivery receipt or photo (JPEG, PNG, PDF up to 10MB).
-            </p>
             <input
               type="file"
               accept=".jpg,.jpeg,.png,.pdf"

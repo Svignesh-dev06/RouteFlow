@@ -69,7 +69,6 @@ export default function AdminReports() {
       <div className="page-header d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div>
           <h4 className="mb-1">Reports, Support &amp; Inquiries</h4>
-          <p className="text-muted small mb-0">Export operational CSV reports, resolve support tickets, and manage contact inquiries.</p>
         </div>
         <div className="d-flex gap-2">
           <button

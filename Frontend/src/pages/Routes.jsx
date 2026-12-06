@@ -144,7 +144,6 @@ export default function RoutesPage() {
       <PageHeader
         eyebrow="Transit Corridors"
         title={isAdmin ? 'Platform Routes' : 'Route Management'}
-        subtitle={isAdmin ? 'Monitor transit corridors across all carriers' : 'Define freight corridors and default driver/vehicle assignments'}
         actions={
           canManage && (
             <button type="button" className="btn btn-primary btn-sm" onClick={openCreate}>

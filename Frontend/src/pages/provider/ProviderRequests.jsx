@@ -60,7 +60,6 @@ export default function ProviderRequests() {
     <>
       <div className="page-header">
         <h4 className="mb-1">Incoming Shipment Requests</h4>
-        <p className="text-muted small mb-0">Review bookings assigned to your organization or open carrier requests.</p>
       </div>
 
       {error && <div className="alert alert-danger">{error}</div>}

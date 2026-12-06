@@ -1,10 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getPublicProviders, getPublicStats, submitContactInquiry } from '../../services/publicService';
 import { useAuth } from '../../context/useAuth';
 import errorMessage from '../../services/errorMessage';
 import ImageWithFallback from '../../components/common/ImageWithFallback';
 import { FAQS } from '../../data/faqs';
+import boxCargoImage from '../../Hero images/box images.avif';
+import shipmentCheckImage from '../../Hero images/checking.jpg';
+import freightTruckImage from '../../Hero images/truck.avif';
+import whiteTruckImage from '../../Hero images/white trcuk.avif';
+import serviceImage from '../../services/service.avif';
 
 const SERVICES = [
   {
@@ -61,54 +66,30 @@ const VEHICLE_CATEGORIES = [
   },
 ];
 
-const SAMPLE_TESTIMONIALS = [
-  {
-    quote: 'Moving our regional B2B dispatches onto RouteFlow cut booking time in half and gave our buyers instant tracking links.',
-    author: 'Aarav Mehta',
-    role: 'Operations Lead, Apex Retail (Sample)',
-  },
-  {
-    quote: 'Receiving structured shipment requests and assigning drivers and trucks in one portal keeps our fleet running at high utilization.',
-    author: 'Priya Nair',
-    role: 'Fleet Director, SwiftHaul Logistics (Sample)',
-  },
-  {
-    quote: 'Driver mobile updates and uploaded proof-of-delivery receipts eliminated dozens of daily phone calls between warehouses.',
-    author: 'Vikram Rao',
-    role: 'Supply Chain Manager, MedLine (Sample)',
-  },
-];
-
 const HERO_IMAGES = [
   {
-    id: 'hero-1',
-    src: 'https://images.unsplash.com/photo-1586427826811-9e97499b2aeb?w=1200&q=80',
-    alt: 'Heavy commercial freight trucks hauling trailers along highway',
-    caption: 'Interstate Heavy Haulage',
+    id: 'shipment-check',
+    src: shipmentCheckImage,
+    alt: 'Logistics worker checking a shipment beside freight trucks',
+    caption: 'Shipment tracking',
   },
   {
-    id: 'hero-2',
-    src: 'https://images.unsplash.com/photo-1533351811211-757c1e80e862?w=1200&q=80',
-    alt: 'Freight logistics warehouse and cargo operations',
-    caption: 'Regional Distribution Network',
+    id: 'freight-truck',
+    src: freightTruckImage,
+    alt: 'Freight truck on the road',
+    caption: 'Heavy freight',
   },
   {
-    id: 'hero-3',
-    src: 'https://images.unsplash.com/photo-1552332584-d92d9199918e?w=1200&q=80',
-    alt: 'Semi truck fleet parked at logistics terminal',
-    caption: 'Verified Carrier Fleet',
+    id: 'white-truck',
+    src: whiteTruckImage,
+    alt: 'White freight truck carrying goods',
+    caption: 'Road transport',
   },
   {
-    id: 'hero-4',
-    src: 'https://images.unsplash.com/photo-1526824867491-97e84983b0c9?w=1200&q=80',
-    alt: 'Delivery truck loading cargo at dock',
-    caption: 'Last-Mile Delivery',
-  },
-  {
-    id: 'hero-5',
-    src: 'https://images.unsplash.com/photo-1590404293134-22067419236c?w=1200&q=80',
-    alt: 'Container trucks at intermodal freight terminal',
-    caption: 'Container & Intermodal',
+    id: 'cargo-boxes',
+    src: boxCargoImage,
+    alt: 'Shipment boxes prepared for transport',
+    caption: 'Cargo handling',
   },
 ];
 
@@ -140,31 +121,17 @@ export default function LandingPage() {
   const [contactStatus, setContactStatus] = useState({ type: '', text: '' });
   const [sendingContact, setSendingContact] = useState(false);
   const [activeHeroIndex, setActiveHeroIndex] = useState(0);
-  const heroTrackRef = useRef(null);
-  const [isScrollPaused, setIsScrollPaused] = useState(false);
+  const [previousHeroIndex, setPreviousHeroIndex] = useState(null);
+  const [isHeroPaused, setIsHeroPaused] = useState(false);
 
   useEffect(() => {
-    if (isScrollPaused || HERO_IMAGES.length <= 1) return;
-    const track = heroTrackRef.current;
-    if (!track) return;
-    const scrollAmount = 300; // scroll pixels per step
-    const maxScroll = track.scrollWidth - track.clientWidth;
-    let current = track.scrollLeft;
-
-    const interval = setInterval(() => {
-      current += scrollAmount;
-      if (current >= maxScroll) {
-        current = 0;
-      }
-      track.scrollTo({ left: current, behavior: 'smooth' });
-      setActiveHeroIndex(Math.min(Math.floor(current / (track.clientWidth / HERO_IMAGES.length)), HERO_IMAGES.length - 1));
+    if (isHeroPaused || HERO_IMAGES.length <= 1) return undefined;
+    const interval = window.setInterval(() => {
+      setPreviousHeroIndex(activeHeroIndex);
+      setActiveHeroIndex((current) => (current + 1) % HERO_IMAGES.length);
     }, 4000);
-
-    return () => clearInterval(interval);
-  }, [isScrollPaused]);
-
-  const pauseScroll = () => setIsScrollPaused(true);
-  const resumeScroll = () => setIsScrollPaused(false);
+    return () => window.clearInterval(interval);
+  }, [activeHeroIndex, isHeroPaused]);
 
   useEffect(() => {
     getPublicStats().then(({ data }) => setStats(data.data)).catch(() => {});
@@ -225,75 +192,59 @@ export default function LandingPage() {
         </div>
       )}
 
-      {/* Hero Section with Scrolling Freight Image Gallery */}
-      <section className="hero-section">
-        <div className="container">
-          <div className="row align-items-center g-4 g-lg-5">
-            <div className="col-lg-6">
-              <div className="hero-badge">
-                <i className="bi bi-truck-front-fill text-primary" />
-                Enterprise Freight &amp; Fleet Operations
+      {/* Full-bleed freight hero slider */}
+      <section
+        className="hero-section"
+        aria-label="Freight services"
+        onMouseEnter={() => setIsHeroPaused(true)}
+        onMouseLeave={() => setIsHeroPaused(false)}
+        onFocus={() => setIsHeroPaused(true)}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setIsHeroPaused(false);
+        }}
+      >
+        <div className="hero-visual" aria-hidden="true">
+          <div className="hero-slides">
+            {HERO_IMAGES.map((img, idx) => (
+              <div
+                className={`hero-slide${activeHeroIndex === idx ? ' active' : ''}${previousHeroIndex === idx ? ' previous' : ''}`}
+                key={img.id}
+              >
+                <img src={img.src} alt="" className="hero-slide-image" loading={idx === 0 ? 'eager' : 'lazy'} />
               </div>
-              <h1 className="hero-title">
-                Move heavy freight <span>with precision and clarity.</span>
-              </h1>
-              <p className="hero-description mb-4">
-                RouteFlow connects commercial shippers, verified logistics providers, and fleet drivers in one structured platform—from freight quotation and dispatch to proof of delivery.
-              </p>
-              <div className="d-flex flex-wrap gap-3 mb-4">
-                <button type="button" className="btn btn-primary px-4 py-2" onClick={handleBookCta}>
-                  <i className="bi bi-box-seam me-2" />Book Transportation
-                </button>
-                <Link to="/track" className="btn btn-outline-primary px-4 py-2">
-                  <i className="bi bi-radar me-2" />Track Shipment
-                </Link>
-              </div>
-              <div className="d-flex flex-wrap gap-4 small text-muted">
-                <span><i className="bi bi-shield-check text-success me-1" />Admin-verified carriers</span>
-                <span><i className="bi bi-file-earmark-check text-primary me-1" />Digital POD receipts</span>
-                <span><i className="bi bi-broadcast text-warning me-1" />Live status updates</span>
-              </div>
+            ))}
+          </div>
+          <div className="hero-image-shade" />
+        </div>
+        <div className="container hero-content-wrap">
+          <div className="hero-content">
+            <h1 className="hero-title">Freight made simple.</h1>
+            <p className="hero-description">Book and track your shipments with RouteFlow.</p>
+            <div className="d-flex flex-wrap gap-3">
+              <button type="button" className="btn btn-light px-4 py-2" onClick={handleBookCta}>
+                <i className="bi bi-box-seam me-2" />Book Transportation
+              </button>
+              <Link to="/track" className="btn btn-outline-light px-4 py-2">Track Shipment</Link>
             </div>
-
-            <div className="col-lg-6">
-              <div className="hero-scroll-gallery">
-                <div className="hero-scroll-track" ref={heroTrackRef} onMouseEnter={pauseScroll} onMouseLeave={resumeScroll}>
-                  {HERO_IMAGES.map((img, idx) => (
-                    <div key={img.id} className="hero-scroll-item">
-                      <img
-                        src={img.src}
-                        alt={img.alt}
-                        className="hero-scroll-img"
-                        loading="lazy"
-                        onError={(e) => {
-                          e.target.src = 'https://images.unsplash.com/photo-1586427826811-9e97499b2aeb?w=1200&q=80';
-                        }}
-                      />
-                      <div className="hero-scroll-caption">{img.caption}</div>
-                    </div>
-                  ))}
-                </div>
-                <div className="hero-scroll-nav">
-                  {HERO_IMAGES.map((_, idx) => (
-                    <button
-                      key={idx}
-                      className={`hero-scroll-dot ${activeHeroIndex === idx ? 'active' : ''}`}
-                      onClick={() => setActiveHeroIndex(idx)}
-                      aria-label={`Image ${idx + 1}`}
-                    />
-                  ))}
-                </div>
-              </div>
-              <div className="mt-3 p-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2 small">
-                <span className="fw-semibold">
-                  <i className="bi bi-geo-alt-fill text-primary me-1" />
-                  National &amp; Regional Freight Corridors
-                </span>
-                <span className="text-muted">
-                  {stats?.activeProviders ?? 0} approved carrier networks
-                </span>
-              </div>
-            </div>
+          </div>
+        </div>
+        <div className="hero-image-footer container">
+          <span>{HERO_IMAGES[activeHeroIndex].caption}</span>
+          <div className="hero-slider-controls" aria-label="Choose hero image">
+            {HERO_IMAGES.map((img, idx) => (
+              <button
+                key={img.id}
+                type="button"
+                className={`hero-slider-dot ${activeHeroIndex === idx ? 'active' : ''}`}
+                onClick={() => {
+                  if (idx === activeHeroIndex) return;
+                  setPreviousHeroIndex(activeHeroIndex);
+                  setActiveHeroIndex(idx);
+                }}
+                aria-label={`Show ${img.caption}`}
+                aria-pressed={activeHeroIndex === idx}
+              />
+            ))}
           </div>
         </div>
       </section>
@@ -600,30 +551,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Sample Customer & Partner Stories */}
-      <section className="public-section section-soft">
-        <div className="container">
-          <div className="text-center mx-auto mb-5" style={{ maxWidth: 640 }}>
-            <span className="section-eyebrow">Sample Customer &amp; Partner Stories</span>
-            <h2 className="fw-bold mb-2">Built for Growing Logistics Teams</h2>
-            <p className="text-muted small">Illustrative scenarios showing how shippers, carriers, and drivers collaborate on RouteFlow.</p>
-          </div>
-          <div className="row g-4">
-            {SAMPLE_TESTIMONIALS.map((t) => (
-              <div className="col-md-4" key={t.author}>
-                <div className="testimonial-card d-flex flex-column justify-content-between">
-                  <p className="text-muted small fst-italic mb-4">"{t.quote}"</p>
-                  <div>
-                    <div className="fw-bold small">{t.author}</div>
-                    <div className="text-muted" style={{ fontSize: '0.75rem' }}>{t.role}</div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* FAQ Section */}
       <section id="faq" className="public-section">
         <div className="container" style={{ maxWidth: 820 }}>
@@ -669,7 +596,7 @@ export default function LandingPage() {
                 Have questions about enterprise freight, onboarding your carrier fleet, or platform capabilities? Send us a message directly.
               </p>
               <div className="rf-card overflow-hidden mb-4">
-                <ImageWithFallback src="/images/cargo/industrial-cargo.webp" alt="Commercial cargo transport moving along freight route" aspectClass="rf-aspect-16x9" />
+                <ImageWithFallback src={serviceImage} alt="RouteFlow logistics service" aspectClass="rf-aspect-16x9" />
               </div>
               <div className="d-grid gap-2 small">
                 <div><i className="bi bi-envelope text-primary me-2" />{stats?.supportEmail || 'support@routeflow.io'}</div>

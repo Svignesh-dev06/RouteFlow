@@ -51,7 +51,6 @@ export default function CustomerProviders() {
       <PageHeader
         eyebrow="Carrier Marketplace"
         title="Search Verified Providers"
-        subtitle="Compare admin-approved logistics companies, base rates, and service coverage before booking or requesting a custom quote."
         actions={
           <Link to="/customer/quotations" className="btn btn-outline-primary btn-sm">
             <i className="bi bi-file-earmark-text me-1" />My Quotations

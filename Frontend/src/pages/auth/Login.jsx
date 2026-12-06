@@ -62,7 +62,6 @@ export default function Login() {
         </div>
 
         <h4 className="fw-bold mb-1">Welcome back</h4>
-        <p className="text-muted small mb-3">Choose your workspace, then sign in with your RouteFlow account.</p>
 
         <div className="auth-role-grid row g-2 mb-3">
           {WORKSPACES.map((role) => (

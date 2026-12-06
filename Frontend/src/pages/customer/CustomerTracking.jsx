@@ -48,7 +48,6 @@ export default function CustomerTracking() {
     <>
       <div className="page-header">
         <h4 className="mb-1">Track Shipment</h4>
-        <p className="text-muted small mb-0">Search any RouteFlow tracking ID or pick one of your active shipments below.</p>
       </div>
 
       <form
