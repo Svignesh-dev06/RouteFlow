@@ -1,5 +1,5 @@
 import { useTheme } from '../context/ThemeContext';
-import BrandMark from '../components/common/BrandMark';
+import BrandLockup from '../components/common/BrandLockup';
 
 const modes = [
   { value: 'light', label: 'Light', icon: 'bi-sun' },
@@ -31,7 +31,7 @@ export default function AppearanceSettings() {
       <section className="rf-card appearance-preview-card">
         <div className="appearance-preview-heading"><div><h2 className="h5 mb-1">Live preview</h2><p className="text-muted mb-0">Changes are applied throughout the app and saved on this device.</p></div><span className="appearance-preview-tag">{mode === 'system' ? 'System' : mode} · {accent === 'custom' ? 'Custom' : presets[accent]?.label}</span></div>
         <div className="appearance-preview">
-          <div className="appearance-preview-bar"><span className="appearance-preview-brand"><BrandMark size={24} /> RouteFlow</span><span className="appearance-preview-avatar">RF</span></div>
+          <div className="appearance-preview-bar"><BrandLockup size={24} /><span className="appearance-preview-avatar">RF</span></div>
           <div className="appearance-preview-content"><div><span className="appearance-preview-kicker">SHIPMENT OVERVIEW</span><h3>Shipment in transit</h3><p>RF-90412-IL · Chicago to Dallas</p></div><div className="appearance-preview-actions"><span className="appearance-status"><i /> On schedule</span><button className="btn btn-primary">View tracking</button></div></div>
           <div className="appearance-preview-progress"><span /></div>
         </div>

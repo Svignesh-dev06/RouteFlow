@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth';
 import { getRoleHomePath } from '../../context/roleHome';
-import BrandMark from '../common/BrandMark';
+import BrandLockup from '../common/BrandLockup';
 import PublicSupportChat from './PublicSupportChat';
 import ThemeToggle from '../common/ThemeToggle';
 
@@ -63,12 +63,8 @@ export default function PublicLayout() {
     <div className="public-site d-flex flex-column min-vh-100">
       <nav className="navbar navbar-expand-lg public-navbar sticky-top py-2">
         <div className="container">
-          <Link className="navbar-brand d-flex align-items-center gap-2 fw-bold fs-5 text-decoration-none" to="/" onClick={handleHomeClick}>
-            <BrandMark size={34} className="public-brand-mark" />
-            <span className="d-flex flex-column lh-1">
-              <span>Route<span className="text-primary">Flow</span></span>
-              <small className="brand-subtitle mt-1">FREIGHT &amp; FLEET</small>
-            </span>
+          <Link className="navbar-brand text-decoration-none" to="/" onClick={handleHomeClick}>
+            <BrandLockup size={34} />
           </Link>
 
           <button
@@ -148,9 +144,8 @@ export default function PublicLayout() {
         <div className="container">
           <div className="row g-4 pb-4 border-bottom border-secondary border-opacity-25">
             <div className="col-lg-4">
-              <div className="footer-brand d-flex align-items-center gap-2 mb-3 fs-5">
-                <BrandMark size={32} className="footer-brand-mark" />
-                RouteFlow
+              <div className="footer-brand mb-3">
+                <BrandLockup size={32} />
               </div>
               <p className="small text-secondary mb-3">
                 Enterprise heavy-goods transportation and fleet operations platform connecting shippers, verified carriers, drivers, and live shipment visibility.

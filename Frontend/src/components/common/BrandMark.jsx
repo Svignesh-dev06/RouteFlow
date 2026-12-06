@@ -9,7 +9,7 @@ export default function BrandMark({ size = 32, className = '' }) {
       aria-hidden="true"
       focusable="false"
     >
-      <rect width="32" height="32" rx="6" fill="currentColor" />
+      <rect width="32" height="32" rx="6" fill="#142D4E" />
       <path
         d="M8 22V10h8.5c3.04 0 5.5 2.24 5.5 5s-2.46 5-5.5 5H12"
         stroke="#fff"

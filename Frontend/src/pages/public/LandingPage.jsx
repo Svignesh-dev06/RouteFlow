@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getPublicProviders, getPublicStats, submitContactInquiry } from '../../services/publicService';
 import { useAuth } from '../../context/useAuth';
@@ -89,10 +89,75 @@ const HERO_IMAGES = [
   },
 ];
 
+const ODOMETER_DIGITS = [9, 8, 7, 6, 5, 4, 3, 2, 1, 0];
+
 function StatValue({ value }) {
   const numericValue = Number(value);
   const displayValue = Number.isFinite(numericValue) ? numericValue.toLocaleString() : value;
-  return <div className="fs-4 fw-bold">{displayValue}</div>;
+  const statValueRef = useRef(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const node = statValueRef.current;
+    if (!node) return undefined;
+
+    if (!('IntersectionObserver' in window)) {
+      const frame = window.requestAnimationFrame(() => setIsVisible(true));
+      return () => window.cancelAnimationFrame(frame);
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setIsVisible(true);
+        observer.unobserve(entry.target);
+      }
+    }, { rootMargin: '0px 0px 120px 0px', threshold: 0.1 });
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  if (!Number.isSafeInteger(numericValue) || numericValue < 0) {
+    return <div ref={statValueRef} className="fs-4 fw-bold">{displayValue}</div>;
+  }
+
+  const prefixDigitCount = Math.max(0, 3 - String(numericValue).length);
+  const rollingValue = `${'0'.repeat(prefixDigitCount)}${displayValue}`;
+
+  return (
+    <div ref={statValueRef} className="fs-4 fw-bold">
+      <span className="visually-hidden">{displayValue}</span>
+      <span className={`stat-odometer${isVisible ? ' is-visible' : ''}`} aria-hidden="true">
+        {[...rollingValue].map((character, index) => {
+          if (character < '0' || character > '9') {
+            return <span className="stat-odometer-separator" key={`${character}-${index}`}>{character}</span>;
+          }
+
+          const digit = Number(character);
+          const delay = (rollingValue.length - index - 1) * 60;
+          return (
+            <span
+              className={`stat-odometer-digit${index < prefixDigitCount ? ' stat-odometer-leading-zero' : ''}`}
+              key={`${character}-${index}`}
+              style={{ '--collapse-delay': `${1400 + delay}ms` }}
+            >
+              <span
+                className="stat-odometer-reel"
+                style={{
+                  '--digit-target': `${(digit - 9) * 10}%`,
+                  '--digit-delay': `${delay}ms`,
+                }}
+              >
+                {ODOMETER_DIGITS.map((odometerDigit) => (
+                  <span className="stat-odometer-cell" key={odometerDigit}>{odometerDigit}</span>
+                ))}
+              </span>
+            </span>
+          );
+        })}
+      </span>
+    </div>
+  );
 }
 
 export default function LandingPage() {
@@ -116,18 +181,18 @@ export default function LandingPage() {
   });
   const [contactStatus, setContactStatus] = useState({ type: '', text: '' });
   const [sendingContact, setSendingContact] = useState(false);
-  const [activeHeroIndex, setActiveHeroIndex] = useState(0);
-  const [previousHeroIndex, setPreviousHeroIndex] = useState(null);
-  const [isHeroPaused, setIsHeroPaused] = useState(false);
+  const [heroSlide, setHeroSlide] = useState({ activeIndex: 0, previousIndex: null });
 
   useEffect(() => {
-    if (isHeroPaused || HERO_IMAGES.length <= 1) return undefined;
+    if (HERO_IMAGES.length <= 1) return undefined;
     const interval = window.setInterval(() => {
-      setPreviousHeroIndex(activeHeroIndex);
-      setActiveHeroIndex((current) => (current + 1) % HERO_IMAGES.length);
-    }, 4000);
+      setHeroSlide((current) => ({
+        previousIndex: current.activeIndex,
+        activeIndex: (current.activeIndex + 1) % HERO_IMAGES.length,
+      }));
+    }, 3000);
     return () => window.clearInterval(interval);
-  }, [activeHeroIndex, isHeroPaused]);
+  }, []);
 
   useEffect(() => {
     getPublicStats().then(({ data }) => setStats(data.data)).catch(() => {});
@@ -188,21 +253,13 @@ export default function LandingPage() {
         </div>
       )}
 
-      <div
-        className="hero-carousel"
-        onMouseEnter={() => setIsHeroPaused(true)}
-        onMouseLeave={() => setIsHeroPaused(false)}
-        onFocus={() => setIsHeroPaused(true)}
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) setIsHeroPaused(false);
-        }}
-      >
+      <div className="hero-carousel">
         <section className="hero-section" aria-label="Freight services">
           <div className="hero-visual">
             <div className="hero-slides">
               {HERO_IMAGES.map((img, idx) => (
                 <div
-                  className={`hero-slide${activeHeroIndex === idx ? ' active' : ''}${previousHeroIndex === idx ? ' previous' : ''}`}
+                  className={`hero-slide${heroSlide.activeIndex === idx ? ' active' : ''}${heroSlide.previousIndex === idx ? ' previous' : ''}`}
                   key={img.id}
                 >
                   <img src={img.src} alt={img.alt} className="hero-slide-image" loading={idx === 0 ? 'eager' : 'lazy'} />
@@ -224,14 +281,16 @@ export default function LandingPage() {
                 <button
                   key={img.id}
                   type="button"
-                  className={`hero-slider-dot ${activeHeroIndex === idx ? 'active' : ''}`}
+                  className={`hero-slider-dot ${heroSlide.activeIndex === idx ? 'active' : ''}`}
                   onClick={() => {
-                    if (idx === activeHeroIndex) return;
-                    setPreviousHeroIndex(activeHeroIndex);
-                    setActiveHeroIndex(idx);
+                    setHeroSlide((current) => (
+                      idx === current.activeIndex
+                        ? current
+                        : { previousIndex: current.activeIndex, activeIndex: idx }
+                    ));
                   }}
                   aria-label={`Show ${img.alt}`}
-                  aria-pressed={activeHeroIndex === idx}
+                  aria-pressed={heroSlide.activeIndex === idx}
                 />
               ))}
             </div>

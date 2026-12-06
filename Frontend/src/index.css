@@ -592,11 +592,52 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--color-primary);
 }
 
-.brand-subtitle {
-  font-size: 0.62rem;
-  letter-spacing: 0.1em;
-  color: var(--color-muted);
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.brand-lockup-copy {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-lockup-name {
+  color: inherit;
+  font-size: 1.25rem;
   font-weight: 700;
+}
+
+.brand-lockup-name span {
+  color: var(--color-primary);
+}
+
+.brand-lockup-tagline {
+  margin-top: 4px;
+  color: var(--color-muted);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.sidebar-brand .brand-lockup,
+.public-footer .brand-lockup {
+  color: #fff;
+}
+
+.sidebar-brand .brand-lockup-tagline {
+  display: block;
+  margin-top: 4px;
+  color: var(--color-sidebar-text);
+  font-size: 0.62rem;
+}
+
+.public-footer .brand-lockup-tagline {
+  color: #CBD5E1;
 }
 
 .hero-section {
@@ -692,6 +733,8 @@ h1, h2, h3, h4, h5, h6 {
 
 @media (prefers-reduced-motion: reduce) {
   .hero-slide, .hero-slider-dot { transition-duration: .01ms; }
+  .stat-odometer-reel { animation-duration: .01ms; animation-delay: 0ms; }
+  .stat-odometer.is-visible .stat-odometer-leading-zero { transition-delay: 0ms; }
 }
 
 .hero-media-frame {
@@ -753,6 +796,59 @@ h1, h2, h3, h4, h5, h6 {
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
   padding: 28px 0;
+}
+
+.stat-odometer {
+  display: inline-flex;
+  height: 1em;
+  overflow: hidden;
+  line-height: 1;
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-odometer-digit {
+  display: inline-block;
+  width: .62em;
+  height: 1em;
+  overflow: hidden;
+}
+
+.stat-odometer-leading-zero {
+  transition:
+    width 180ms ease var(--collapse-delay),
+    opacity 180ms ease var(--collapse-delay);
+}
+
+.stat-odometer.is-visible .stat-odometer-leading-zero {
+  width: 0;
+  opacity: 0;
+}
+
+.stat-odometer-reel {
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-odometer.is-visible .stat-odometer-reel {
+  animation: stat-odometer-roll 1400ms cubic-bezier(.16, .8, .25, 1) var(--digit-delay, 0ms) both;
+}
+
+.stat-odometer-cell {
+  display: flex;
+  height: 1em;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.stat-odometer-separator {
+  align-self: center;
+  line-height: 1;
+}
+
+@keyframes stat-odometer-roll {
+  to { transform: translateY(var(--digit-target)); }
 }
 
 .service-card,
@@ -869,11 +965,6 @@ h1, h2, h3, h4, h5, h6 {
   padding: 32px;
   width: 100%;
   max-width: 500px;
-}
-
-.auth-logo {
-  font-weight: 800;
-  color: var(--color-text);
 }
 
 .auth-role-grid .btn {
@@ -1360,13 +1451,6 @@ h1, h2, h3, h4, h5, h6 {
   margin-bottom: 14px;
 }
 
-.appearance-preview-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 700;
-}
-
 .appearance-preview-avatar {
   width: 28px;
   height: 28px;
@@ -1651,6 +1735,84 @@ h1, h2, h3, h4, h5, h6 {
   margin-top: 20px;
   font-size: 0.88rem;
   font-weight: 600;
+}
+
+/* ── Animated Brand Loader ───────────────────────────────────── */
+.brand-loader {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.brand-loader-svg {
+  animation: brand-logo-pulse 3s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.brand-loader-bg {
+  animation: brand-bg-scale 2.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.brand-loader-path {
+  stroke-dasharray: 96;
+  stroke-dashoffset: 96;
+  animation: brand-path-draw 1.4s ease-in-out infinite;
+}
+
+.brand-loader-arrow {
+  animation: brand-arrow-rotate 2s linear infinite;
+  transform-box: fill-box;
+  transform-origin: 16px 16px;
+}
+
+.brand-loader-dot {
+  animation: brand-dot-blink 1.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.brand-loader-text {
+  margin-top: 10px;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  animation: brand-text-fade 2.4s ease-in-out infinite;
+}
+
+@keyframes brand-logo-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.88; transform: scale(1.06); }
+}
+
+@keyframes brand-bg-scale {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.12); opacity: 0.55; }
+}
+
+@keyframes brand-path-draw {
+  0% { stroke-dashoffset: 96; }
+  100% { stroke-dashoffset: 0; }
+}
+
+@keyframes brand-arrow-rotate {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes brand-dot-blink {
+  0%, 100% { fill: #F28C28; opacity: 1; }
+  50% { fill: #F59E0B; opacity: 0.45; }
+}
+
+@keyframes brand-text-fade {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
 }
 
 .support-chat-launcher {

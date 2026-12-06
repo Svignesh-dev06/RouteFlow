@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth';
 import { getRoleHomePath } from '../../context/roleHome';
-import BrandMark from '../../components/common/BrandMark';
+import BrandLockup from '../../components/common/BrandLockup';
 import ThemeToggle from '../../components/common/ThemeToggle';
 import { register } from '../../services/authService';
 import errorMessage from '../../services/errorMessage';
@@ -84,9 +84,8 @@ export default function Register() {
     <div className="auth-page">
       <div className="auth-card" style={{ maxWidth: 640 }}>
         <div className="d-flex justify-content-between align-items-center mb-4">
-          <Link to="/" className="text-decoration-none d-flex align-items-center gap-2">
-            <BrandMark size={36} />
-            <span className="auth-logo fs-4">RouteFlow</span>
+          <Link to="/" className="text-decoration-none">
+            <BrandLockup size={34} />
           </Link>
           <div className="d-flex align-items-center gap-3">
             <ThemeToggle />
