@@ -8,6 +8,7 @@ const {
   suspendProvider,
   getAdminCustomers,
   toggleCustomerStatus,
+  deleteAdminCustomer,
   getAdminShipments,
   adminUpdateShipment,
   getAdminAnalytics,
@@ -32,6 +33,7 @@ router.patch('/providers/:id/suspend', suspendProvider);
 
 router.get('/customers', getAdminCustomers);
 router.patch('/customers/:id/toggle-status', toggleCustomerStatus);
+router.delete('/customers/:id', deleteAdminCustomer);
 
 router.get('/shipments', getAdminShipments);
 router.put('/shipments/:id', adminUpdateShipment);

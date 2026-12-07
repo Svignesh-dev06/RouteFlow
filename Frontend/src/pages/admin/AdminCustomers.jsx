@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { getAdminCustomers, toggleCustomerStatus } from '../../services/adminService';
-import { createCustomer, updateCustomer, deleteCustomer } from '../../services/customerService';
+import { getAdminCustomers, toggleCustomerStatus, deleteAdminCustomer } from '../../services/adminService';
+import { createCustomer, updateCustomer } from '../../services/customerService';
 import StatusBadge from '../../components/common/StatusBadge';
 import Loader from '../../components/common/Loader';
 import ConfirmModal from '../../components/common/ConfirmModal';
@@ -76,7 +76,7 @@ export default function AdminCustomers() {
   const handleDelete = async () => {
     setDeleting(true);
     try {
-      await deleteCustomer(deleteId);
+      await deleteAdminCustomer(deleteId);
       setDeleteId(null);
       load();
     } catch (err) {

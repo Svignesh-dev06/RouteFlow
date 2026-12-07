@@ -304,6 +304,48 @@ const toggleCustomerStatus = async (req, res, next) => {
   }
 };
 
+const deleteAdminCustomer = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    if (!isValidId(id)) return res.status(400).json({ success: false, message: 'Invalid customer ID' });
+
+    const customer = await Customer.findById(id);
+    if (!customer) return res.status(404).json({ success: false, message: 'Customer not found' });
+
+    // Prevent deletion when shipments are still linked to this customer
+    const shipmentCount = await Shipment.countDocuments({ customer: customer._id });
+    if (shipmentCount > 0) {
+      return res.status(400).json({
+        success: false,
+        message: `Cannot delete customer. ${shipmentCount} shipment(s) are linked to this customer. Reassign or remove the shipments first.`,
+      });
+    }
+
+    const customerName = customer.name;
+    const customerEmail = customer.email;
+    const linkedUserId = customer.user;
+
+    await Customer.findByIdAndDelete(id);
+
+    // Remove the linked User account so the deleted customer can no longer sign in
+    if (linkedUserId) {
+      await User.findByIdAndDelete(linkedUserId);
+    }
+
+    await logActivity({
+      actor: req.user,
+      action: 'customer_deleted',
+      entityType: 'Customer',
+      entityId: customer._id,
+      details: `Permanently deleted customer ${customerName} (${customerEmail})`,
+    });
+
+    res.status(200).json({ success: true, message: 'Customer deleted successfully', data: { id } });
+  } catch (error) {
+    next(error);
+  }
+};
+
 // ── Admin Platform Shipments & Fleet ─────────────────────────
 const getAdminShipments = async (req, res, next) => {
   try {
@@ -617,6 +659,7 @@ module.exports = {
   suspendProvider,
   getAdminCustomers,
   toggleCustomerStatus,
+  deleteAdminCustomer,
   getAdminShipments,
   adminUpdateShipment,
   getAdminAnalytics,

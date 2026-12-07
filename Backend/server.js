@@ -12,6 +12,7 @@ const errorHandler = require('./middleware/errorHandler');
 const authRoutes = require('./routes/authRoutes');
 const publicRoutes = require('./routes/publicRoutes');
 const customerPortalRoutes = require('./routes/customerPortalRoutes');
+const customerRoutes = require('./routes/customerRoutes');
 const providerPortalRoutes = require('./routes/providerPortalRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
@@ -95,6 +96,7 @@ app.use('/api', async (req, res, next) => {
 app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/public', publicRoutes);
 app.use('/api/customer', customerPortalRoutes);
+app.use('/api/customers', customerRoutes);
 app.use('/api/provider', providerPortalRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/notifications', notificationRoutes);

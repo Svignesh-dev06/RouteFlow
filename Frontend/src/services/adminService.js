@@ -10,6 +10,8 @@ export const suspendProvider = (id, reason) => api.patch(`/admin/providers/${id}
 export const getAdminCustomers = () => api.get('/admin/customers');
 export const toggleCustomerStatus = (id) => api.patch(`/admin/customers/${id}/toggle-status`, {});
 
+export const deleteAdminCustomer = (id) => api.delete(`/admin/customers/${id}`);
+
 export const getAdminShipments = () => api.get('/admin/shipments');
 export const adminUpdateShipment = (id, data) => api.put(`/admin/shipments/${id}`, data);
 
