@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../../context/useAuth';
 import { getProviderDashboard } from '../../services/providerPortalService';
 import KpiCard from '../../components/common/KpiCard';
 import StatusBadge from '../../components/common/StatusBadge';
 import Loader from '../../components/common/Loader';
+import DashboardWelcome from '../../components/common/DashboardWelcome';
 import { ShipmentTrendChart, DonutBreakdownChart } from '../../components/charts/Charts';
 import errorMessage from '../../services/errorMessage';
 
 export default function ProviderDashboard() {
+  const { user } = useAuth();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -26,6 +29,7 @@ export default function ProviderDashboard() {
 
   return (
     <>
+      <DashboardWelcome userName={user?.name || provider.contactName} role={user?.role} />
       <div className="page-header d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div>
           <h4 className="mb-1">{provider.companyName} Operations</h4>

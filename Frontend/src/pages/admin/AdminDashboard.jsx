@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../../context/useAuth';
 import { approveProvider, getAdminDashboard, rejectProvider } from '../../services/adminService';
 import KpiCard from '../../components/common/KpiCard';
 import StatusBadge from '../../components/common/StatusBadge';
 import Loader from '../../components/common/Loader';
+import DashboardWelcome from '../../components/common/DashboardWelcome';
 import { ShipmentTrendChart, DonutBreakdownChart } from '../../components/charts/Charts';
 import errorMessage from '../../services/errorMessage';
 
 export default function AdminDashboard() {
+  const { user } = useAuth();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -72,6 +75,7 @@ export default function AdminDashboard() {
           </Link>
         </div>
       </div>
+      <DashboardWelcome userName={user?.name} role={user?.role} />
 
       <div className="row g-3 mb-4">
         <KpiCard title="Total Customers" value={kpis.totalCustomers} icon="bi-people-fill" colorClass="text-primary" bgClass="bg-primary-subtle" sub={`${kpis.openTicketsCount} open tickets`} />

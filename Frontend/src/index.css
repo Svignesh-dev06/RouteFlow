@@ -2008,3 +2008,290 @@ h1, h2, h3, h4, h5, h6 {
 .rf-aspect-3x2 {
   aspect-ratio: 3 / 2;
 }
+
+/* ── Login Feedback Animations ──────────────────────────────── */
+.login-feedback {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  z-index: 1100;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin: 0;
+  animation: login-feedback-slide 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.login-feedback.success {
+  color: #065F46;
+}
+
+.login-feedback.error {
+  color: #991B1B;
+}
+
+.login-feedback-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.login-feedback.success .login-feedback-icon {
+  background: #10B981;
+}
+
+.login-feedback.error .login-feedback-icon {
+  background: #EF4444;
+}
+
+.login-feedback-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.login-feedback-text strong {
+  display: block;
+  font-size: 0.9rem;
+}
+
+.login-feedback-text .login-feedback-sub {
+  overflow-wrap: anywhere;
+  font-size: 0.76rem;
+  font-weight: 500;
+  opacity: 0.9;
+}
+
+.login-feedback-close {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  opacity: 0.6;
+  font-size: 1rem;
+  flex-shrink: 0;
+  cursor: pointer;
+  line-height: 1;
+  padding: 2px;
+  border-radius: 4px;
+}
+
+.login-feedback-close:hover {
+  opacity: 1;
+}
+
+/* Checkmark drawing animation */
+.checkmark {
+  width: 28px;
+  height: 28px;
+  stroke: #FFFFFF;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.checkmark-circle {
+  stroke-dasharray: 166;
+  stroke-dashoffset: 166;
+  stroke: #FFFFFF;
+  stroke-width: 2;
+  animation: checkmark-circle-draw 0.6s ease-out forwards;
+}
+
+.checkmark-check {
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+  animation: checkmark-check-draw 0.4s cubic-bezier(0.4, 0, 0.2, 1) 0.6s forwards;
+}
+
+@keyframes checkmark-circle-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes checkmark-check-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+/* Error mark shake */
+.error-mark {
+  width: 28px;
+  height: 28px;
+  stroke: #FFFFFF;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  transform-origin: center;
+  animation: error-mark-shake 0.5s ease-in-out 0.2s both;
+}
+
+.error-circle {
+  stroke-dasharray: 166;
+  stroke-dashoffset: 166;
+  stroke: #FFFFFF;
+  stroke-width: 2;
+  animation: checkmark-circle-draw 0.5s ease-out forwards;
+}
+
+@keyframes login-feedback-slide {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+    transform: translate(-50%, -12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes error-mark-shake {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-8deg); }
+  75% { transform: rotate(8deg); }
+}
+
+/* Reduce motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .login-feedback,
+  .login-feedback.error,
+  .checkmark-circle,
+  .checkmark-check,
+  .error-mark,
+  .error-circle,
+  .dashboard-welcome,
+  .dashboard-welcome .checkmark-circle,
+  .dashboard-welcome .checkmark-check {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+  }
+}
+
+/* ── Compact Dashboard Welcome Banner ──────────────────────── */
+.dashboard-welcome {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  z-index: 1100;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin: 0;
+  animation: dashboard-welcome-slide 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  color: #065F46;
+}
+
+.dashboard-welcome-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #10B981;
+}
+
+.dashboard-welcome-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.dashboard-welcome-text strong {
+  display: block;
+  font-size: 0.86rem;
+}
+
+.dashboard-welcome-text .dashboard-welcome-sub {
+  overflow-wrap: anywhere;
+  font-size: 0.72rem;
+  font-weight: 500;
+  opacity: 0.9;
+}
+
+.dashboard-welcome-close {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  opacity: 0.5;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+  cursor: pointer;
+  line-height: 1;
+  padding: 2px;
+  border-radius: 4px;
+}
+
+.dashboard-welcome-close:hover {
+  opacity: 1;
+}
+
+.dashboard-welcome .checkmark {
+  width: 28px;
+  height: 28px;
+  stroke: #FFFFFF;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.dashboard-welcome .checkmark-circle {
+  stroke-dasharray: 132;
+  stroke-dashoffset: 132;
+  stroke: #FFFFFF;
+  stroke-width: 2;
+  animation: checkmark-circle-draw 0.5s ease-out forwards;
+}
+
+.dashboard-welcome .checkmark-check {
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: checkmark-check-draw 0.35s cubic-bezier(0.4, 0, 0.2, 1) 0.5s forwards;
+}
+
+@keyframes dashboard-welcome-slide {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+    transform: translate(-50%, -12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes animate-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

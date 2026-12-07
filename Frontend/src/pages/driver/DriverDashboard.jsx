@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../../context/useAuth';
 import { getDriverDashboard, updateDriverTripStatus } from '../../services/driverPortalService';
 import PageHeader from '../../components/common/PageHeader';
 import StatCard from '../../components/common/StatCard';
 import StatusBadge from '../../components/common/StatusBadge';
 import LoadingState from '../../components/common/LoadingState';
 import ErrorState from '../../components/common/ErrorState';
+import DashboardWelcome from '../../components/common/DashboardWelcome';
 import errorMessage from '../../services/errorMessage';
 
 export default function DriverDashboard() {
+  const { user } = useAuth();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -49,6 +52,7 @@ export default function DriverDashboard() {
 
   return (
     <>
+      <DashboardWelcome userName={driver?.name || user?.name} role={user?.role} />
       <PageHeader
         eyebrow="Driver Operations"
         title={`Hello, ${driver.name}`}
@@ -59,7 +63,6 @@ export default function DriverDashboard() {
           </Link>
         }
       />
-
       <ErrorState message={error} />
 
       <div className="row g-3 mb-4">

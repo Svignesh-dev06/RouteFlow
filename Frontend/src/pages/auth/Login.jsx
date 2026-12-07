@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth';
 import { getRoleHomePath } from '../../context/roleHome';
 import BrandLockup from '../../components/common/BrandLockup';
 import ThemeToggle from '../../components/common/ThemeToggle';
+import LoginFeedback from '../../components/common/LoginFeedback';
 import { login } from '../../services/authService';
 import errorMessage from '../../services/errorMessage';
 
@@ -19,16 +20,18 @@ export default function Login() {
   const validRoles = ['customer', 'provider', 'driver', 'admin'];
   const selectedRole = validRoles.includes(searchParams.get('role')) ? searchParams.get('role') : 'customer';
   const [form, setForm] = useState({ email: '', password: '' });
-  const [error, setError] = useState('');
+  const [feedback, setFeedback] = useState(null); // { type: 'success'|'error', message: string }
   const [loading, setLoading] = useState(false);
   const { login: authLogin } = useAuth();
   const navigate = useNavigate();
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
+  const clearFeedback = useCallback(() => setFeedback(null), []);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
+    setFeedback(null);
     setLoading(true);
     try {
       const { data } = await login({ ...form, role: selectedRole });
@@ -37,9 +40,14 @@ export default function Login() {
         customer: data.customer || null,
         driver: data.driver || null,
       });
-      navigate(getRoleHomePath(data.user.role));
+      setFeedback({ type: 'success', message: 'Login successful! Redirecting...' });
+      localStorage.setItem('rf_just_logged_in', 'true');
+      setTimeout(() => {
+        navigate(getRoleHomePath(data.user.role));
+      }, 1200);
     } catch (err) {
-      setError(errorMessage(err, 'Login failed. Please verify your credentials.'));
+      const msg = errorMessage(err, 'Login failed. Please verify your credentials.');
+      setFeedback({ type: 'error', message: msg });
     } finally {
       setLoading(false);
     }
@@ -47,6 +55,9 @@ export default function Login() {
 
   return (
     <div className="auth-page">
+      {feedback && (
+        <LoginFeedback type={feedback.type} message={feedback.message} onClose={clearFeedback} />
+      )}
       <div className="auth-card" style={{ maxWidth: 480 }}>
         <div className="d-flex justify-content-between align-items-center mb-4">
           <Link to="/" className="text-decoration-none">
@@ -78,8 +89,6 @@ export default function Login() {
             </div>
           ))}
         </div>
-
-        {error && <div className="alert alert-danger py-2 small" role="alert">{error}</div>}
 
         <form onSubmit={handleSubmit}>
           <div className="mb-3">
