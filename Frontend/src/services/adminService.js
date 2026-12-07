@@ -14,6 +14,7 @@ export const deleteAdminCustomer = (id) => api.delete(`/admin/customers/${id}`);
 
 export const getAdminShipments = () => api.get('/admin/shipments');
 export const adminUpdateShipment = (id, data) => api.put(`/admin/shipments/${id}`, data);
+export const deleteAdminShipment = (id) => api.delete(`/admin/shipments/${id}`);
 
 export const getAdminAnalytics = () => api.get('/admin/analytics');
 export const getAdminActivity = () => api.get('/admin/activity');

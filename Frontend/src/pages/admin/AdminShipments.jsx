@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { adminUpdateShipment, getAdminProviders, getAdminShipments } from '../../services/adminService';
-import { deleteShipment } from '../../services/shipmentService';
+import { adminUpdateShipment, deleteAdminShipment, getAdminProviders, getAdminShipments } from '../../services/adminService';
 import StatusBadge from '../../components/common/StatusBadge';
 import ShipmentTimeline from '../../components/common/ShipmentTimeline';
 import Loader from '../../components/common/Loader';
@@ -85,7 +84,7 @@ export default function AdminShipments() {
   const handleDelete = async () => {
     setDeleting(true);
     try {
-      await deleteShipment(deleteId);
+      await deleteAdminShipment(deleteId);
       setDeleteId(null);
       load();
     } catch (err) {

@@ -11,6 +11,7 @@ const {
   deleteAdminCustomer,
   getAdminShipments,
   adminUpdateShipment,
+  deleteAdminShipment,
   getAdminAnalytics,
   getAdminActivity,
   getAdminReportsData,
@@ -37,6 +38,7 @@ router.delete('/customers/:id', deleteAdminCustomer);
 
 router.get('/shipments', getAdminShipments);
 router.put('/shipments/:id', adminUpdateShipment);
+router.delete('/shipments/:id', deleteAdminShipment);
 
 router.get('/analytics', getAdminAnalytics);
 router.get('/activity', getAdminActivity);

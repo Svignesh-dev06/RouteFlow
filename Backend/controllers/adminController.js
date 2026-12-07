@@ -432,6 +432,55 @@ const adminUpdateShipment = async (req, res, next) => {
   }
 };
 
+const deleteAdminShipment = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    if (!isValidId(id)) return res.status(400).json({ success: false, message: 'Invalid shipment ID' });
+
+    const shipment = await Shipment.findById(id)
+      .populate('provider', 'user companyName')
+      .populate('customer', 'name email');
+    if (!shipment) return res.status(404).json({ success: false, message: 'Shipment not found' });
+
+    // Prevent deletion of shipments that are already in transit or delivered
+    const nonDeletableStatuses = ['picked_up', 'in_transit', 'out_for_delivery', 'delivered'];
+    if (nonDeletableStatuses.includes(shipment.status)) {
+      return res.status(400).json({
+        success: false,
+        message: `Cannot delete shipment ${shipment.trackingId} with status "${shipment.status}". Only pending, accepted, cancelled, or rejected shipments can be deleted.`,
+      });
+    }
+
+    const trackingId = shipment.trackingId;
+    const providerUser = shipment.provider?.user;
+
+    await Shipment.findByIdAndDelete(id);
+
+    // Notify the provider if the shipment was assigned to them
+    if (providerUser) {
+      await createNotification({
+        user: providerUser,
+        title: 'Shipment Deleted by Admin',
+        message: `Shipment ${trackingId} has been deleted by the platform administrator.`,
+        type: 'warning',
+        link: '/provider/shipments',
+      });
+    }
+
+    await logActivity({
+      actor: req.user,
+      action: 'admin_deleted_shipment',
+      entityType: 'Shipment',
+      entityId: id,
+      details: `Deleted shipment ${trackingId} (${shipment.status})`,
+    });
+
+    res.status(200).json({ success: true, message: 'Shipment deleted successfully', data: { id } });
+  } catch (error) {
+    next(error);
+  }
+};
+
 // ── Admin Analytics & Reports ────────────────────────────────
 const getAdminAnalytics = async (req, res, next) => {
   try {
@@ -662,6 +711,7 @@ module.exports = {
   deleteAdminCustomer,
   getAdminShipments,
   adminUpdateShipment,
+  deleteAdminShipment,
   getAdminAnalytics,
   getAdminActivity,
   getAdminReportsData,
