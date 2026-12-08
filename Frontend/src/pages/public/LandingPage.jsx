@@ -7,7 +7,6 @@ import ImageWithFallback from '../../components/common/ImageWithFallback';
 import BrandLoader from '../../components/common/BrandLoader';
 import { FAQS } from '../../data/faqs';
 import customerSupportImage from '../../New-Hero-Images/Gemini_Generated_Image_9rdrd19rdrd19rdr.png';
-import optimizedRoutesImage from '../../New-Hero-Images/Gemini_Generated_Image_bo5hfbbo5hfbbo5h.png';
 import protectedCargoImage from '../../New-Hero-Images/Gemini_Generated_Image_dzxqvgdzxqvgdzxq.png';
 import onTimeDeliveryImage from '../../New-Hero-Images/Gemini_Generated_Image_wvwd2hwvwd2hwvwd.png';
 import serviceImage from '../../services/service.avif';
@@ -68,11 +67,6 @@ const VEHICLE_CATEGORIES = [
 ];
 
 const HERO_IMAGES = [
-  {
-    id: 'optimized-routes',
-    src: optimizedRoutesImage,
-    alt: 'Faster, optimized freight routes',
-  },
   {
     id: 'protected-cargo',
     src: protectedCargoImage,
