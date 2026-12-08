@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getProviderProfile, updateProviderProfile } from '../../services/providerPortalService';
+import { getProviderProfile, updateProviderProfile, uploadProviderProfileImage } from '../../services/providerPortalService';
 import { useAuth } from '../../context/useAuth';
 import StatusBadge from '../../components/common/StatusBadge';
 import Loader from '../../components/common/Loader';
@@ -28,6 +28,8 @@ export default function ProviderProfile() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState({ type: '', text: '' });
+  const [imagePreview, setImagePreview] = useState('');
+  const [imageFile, setImageFile] = useState(null);
 
   useEffect(() => {
     getProviderProfile()
@@ -49,6 +51,7 @@ export default function ProviderProfile() {
           serviceTypes: p.serviceTypes || ['standard'],
           description: p.description || '',
         });
+        setImagePreview(p.profileImage || '');
       })
       .catch((err) => setMsg({ type: 'danger', text: errorMessage(err, 'Failed to load profile.') }))
       .finally(() => setLoading(false));
@@ -61,6 +64,36 @@ export default function ProviderProfile() {
         ? prev.serviceTypes.filter((x) => x !== st)
         : [...prev.serviceTypes, st],
     }));
+  };
+
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    setImageFile(file);
+    const reader = new FileReader();
+    reader.onload = () => setImagePreview(reader.result);
+    reader.readAsDataURL(file);
+  };
+
+  const handleUploadImage = async () => {
+    if (!imageFile) return;
+    setSaving(true);
+    setMsg({ type: '', text: '' });
+    try {
+      const formData = new FormData();
+      formData.append('profileImage', imageFile);
+      const { data } = await uploadProviderProfileImage(formData);
+      setImagePreview(data.data.profileImage);
+      setImageFile(null);
+      const updatedProvider = { ...provider, profileImage: data.data.profileImage };
+      setProvider(updatedProvider);
+      updateAuthState({ provider: updatedProvider });
+      setMsg({ type: 'success', text: 'Company profile image uploaded successfully.' });
+    } catch (err) {
+      setMsg({ type: 'danger', text: errorMessage(err, 'Failed to upload profile image.') });
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleSave = async (e) => {
@@ -98,6 +131,28 @@ export default function ProviderProfile() {
       {msg.text && <div className={`alert alert-${msg.type} small`}>{msg.text}</div>}
 
       <form onSubmit={handleSave} className="rf-card p-4">
+        <div className="d-flex flex-wrap align-items-center gap-3 mb-4">
+          <div className="position-relative">
+            {imagePreview ? (
+              <img src={imagePreview} alt="Company profile" className="rounded-circle border" style={{ width: 88, height: 88, objectFit: 'cover' }} />
+            ) : (
+              <div className="rounded-circle bg-light text-secondary border d-flex align-items-center justify-content-center" style={{ width: 88, height: 88 }}>
+                <i className="bi bi-building fs-3" aria-hidden="true" />
+              </div>
+            )}
+            <label className="position-absolute bottom-0 end-0 bg-primary text-white rounded-circle p-2" style={{ cursor: 'pointer' }}>
+              <input type="file" accept="image/jpeg,image/png,image/webp" className="d-none" onChange={handleImageChange} disabled={saving} aria-label="Choose company profile image" />
+              <i className="bi bi-camera-fill" aria-hidden="true" />
+            </label>
+          </div>
+          <div>
+            <h6 className="fw-bold mb-1">{form.companyName || 'Company profile'}</h6>
+            <small className="text-muted">Add a logo or company profile photo</small>
+          </div>
+          <button type="button" className="btn btn-outline-primary btn-sm ms-auto" onClick={handleUploadImage} disabled={saving || !imageFile}>
+            {saving ? 'Uploading...' : 'Upload Image'}
+          </button>
+        </div>
         <div className="row g-3">
           <div className="col-md-6">
             <label className="form-label small fw-semibold">Company Name *</label>

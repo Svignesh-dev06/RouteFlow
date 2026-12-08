@@ -2,6 +2,7 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const Provider = require('../models/Provider');
 const Customer = require('../models/Customer');
+const Driver = require('../models/Driver');
 
 const protect = async (req, res, next) => {
   try {
@@ -28,6 +29,9 @@ const protect = async (req, res, next) => {
     }
     if (user.role === 'customer') {
       req.customer = await Customer.findOne({ user: user._id });
+    }
+    if (user.role === 'driver') {
+      req.driver = await Driver.findOne({ user: user._id }).populate('provider', 'companyName');
     }
 
     next();

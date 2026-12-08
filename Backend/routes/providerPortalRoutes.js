@@ -1,8 +1,10 @@
 const express = require('express');
 const { protect, authorize, requireApprovedProvider } = require('../middleware/auth');
+const { upload } = require('../middleware/upload');
 const {
   getProviderProfile,
   updateProviderProfile,
+  uploadProviderProfileImage,
   getProviderDashboard,
   getIncomingRequests,
   acceptShipmentRequest,
@@ -23,6 +25,7 @@ router.use(protect, authorize('provider'));
 
 // Profile & approval status are accessible before approval
 router.route('/profile').get(getProviderProfile).put(updateProviderProfile);
+router.post('/profile/image', protect, authorize('provider'), upload.single('profileImage'), uploadProviderProfileImage);
 
 // Operational endpoints require admin approval
 router.use(requireApprovedProvider);

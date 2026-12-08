@@ -2,6 +2,7 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const Customer = require('../models/Customer');
 const Provider = require('../models/Provider');
+const Driver = require('../models/Driver');
 const PlatformSettings = require('../models/PlatformSettings');
 const { notifyAdmins, logActivity } = require('../utils/platformHelpers');
 const { sendWelcomeEmail } = require('../utils/emailService');
@@ -199,7 +200,7 @@ const register = async (req, res, next) => {
 const login = async (req, res, next) => {
   try {
     const { email, password, role } = req.body;
-    if (!['customer', 'provider', 'admin'].includes(role)) {
+    if (!['customer', 'provider', 'driver', 'admin'].includes(role)) {
       return res.status(400).json({ success: false, message: 'Choose a valid workspace to sign in' });
     }
     if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password) {
@@ -226,10 +227,16 @@ const login = async (req, res, next) => {
 
     let provider = null;
     let customer = null;
+    let driver = null;
     if (user.role === 'provider') {
       provider = await Provider.findOne({ user: user._id });
     } else if (user.role === 'customer') {
       customer = await Customer.findOne({ user: user._id });
+    } else if (user.role === 'driver') {
+      driver = await Driver.findOne({ user: user._id }).populate('provider', 'companyName');
+      if (!driver) {
+        return res.status(403).json({ success: false, message: 'Driver profile not found. Contact your provider.' });
+      }
     }
 
     const token = generateToken(user._id);
@@ -240,6 +247,7 @@ const login = async (req, res, next) => {
       user: formatUser(user),
       provider,
       customer,
+      driver,
     });
   } catch (error) {
     next(error);
@@ -252,6 +260,7 @@ const getMe = async (req, res) => {
     user: formatUser(req.user),
     provider: req.provider || null,
     customer: req.customer || null,
+    driver: req.driver || null,
   });
 };
 

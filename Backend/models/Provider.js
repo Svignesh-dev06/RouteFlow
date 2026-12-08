@@ -87,6 +87,11 @@ const providerSchema = new mongoose.Schema(
       default: '',
       maxlength: [1000, 'Description cannot exceed 1000 characters'],
     },
+    profileImage: {
+      type: String,
+      trim: true,
+      default: '',
+    },
     acceptingShipments: {
       type: Boolean,
       default: true,

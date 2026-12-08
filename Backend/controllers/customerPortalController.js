@@ -603,6 +603,30 @@ const replyToMyTicket = async (req, res, next) => {
   }
 };
 
+// ── Customer Profile Image Upload ──────────────────────────────
+const uploadCustomerProfileImage = async (req, res, next) => {
+  try {
+    const customer = await ensureCustomerProfile(req);
+    if (!req.file) {
+      return res.status(400).json({ success: false, message: 'No image file provided' });
+    }
+
+    // Convert buffer to base64 data URL
+    const dataUrl = `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`;
+
+    customer.profileImage = dataUrl;
+    await customer.save();
+
+    res.status(200).json({
+      success: true,
+      message: 'Profile image uploaded successfully',
+      data: { profileImage: customer.profileImage },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getCustomerDashboard,
   getAvailableProviders,
@@ -616,6 +640,7 @@ module.exports = {
   deleteMyAddress,
   getMyProfile,
   updateMyProfile,
+  uploadCustomerProfileImage,
   getMyTickets,
   createMyTicket,
   replyToMyTicket,

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import PortalSidebar from './PortalSidebar';
 import PortalNavbar from './PortalNavbar';
@@ -17,6 +17,11 @@ export default function AppLayout({
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { pathname } = useLocation();
+
+  // Scroll to top whenever the route changes
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
   const resolvedTitle =
     routeTitles[pathname] ||

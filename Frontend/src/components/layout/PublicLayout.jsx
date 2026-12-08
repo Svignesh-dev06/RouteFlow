@@ -30,12 +30,15 @@ export default function PublicLayout() {
   const navigate = useNavigate();
   const location = useLocation();
 
+  // Scroll to top whenever the page changes
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
+
+  // Scroll to section when a hash link is clicked on the home page
   useEffect(() => {
     if (location.pathname !== '/') return;
-    if (!location.hash) {
-      scrollPageTo(0);
-      return;
-    }
+    if (!location.hash) return;
     const targetId = location.hash.slice(1);
     const frameId = window.requestAnimationFrame(() => scrollToSection(targetId));
     return () => window.cancelAnimationFrame(frameId);
@@ -56,6 +59,8 @@ export default function PublicLayout() {
       navigate(`/#${hash}`);
       return;
     }
+    // Already on home page — jump to top, then scroll to section
+    window.scrollTo(0, 0);
     window.requestAnimationFrame(() => scrollToSection(hash));
   };
 

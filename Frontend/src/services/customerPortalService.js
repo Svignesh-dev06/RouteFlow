@@ -16,6 +16,11 @@ export const deleteMyAddress = (id) => api.delete(`/customer/addresses/${id}`);
 export const getMyProfile = () => api.get('/customer/profile');
 export const updateMyProfile = (data) => api.put('/customer/profile', data);
 
+export const uploadMyProfileImage = (formData) =>
+  api.post('/customer/profile/image', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+
 export const getMyTickets = () => api.get('/customer/support');
 export const createMyTicket = (data) => api.post('/customer/support', data);
 export const replyToMyTicket = (id, message) => api.post(`/customer/support/${id}/reply`, { message });

@@ -10,3 +10,7 @@ export const uploadDriverDeliveryProof = (id, formData) =>
   });
 export const getDriverProfile = () => api.get('/driver/profile');
 export const updateDriverProfile = (data) => api.put('/driver/profile', data);
+export const uploadDriverProfileImage = (formData) =>
+  api.post('/driver/profile/image', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });

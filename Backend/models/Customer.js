@@ -40,6 +40,11 @@ const customerSchema = new mongoose.Schema(
       default: '',
       maxlength: [300, 'Address cannot exceed 300 characters'],
     },
+    profileImage: {
+      type: String,
+      trim: true,
+      default: '',
+    },
     status: {
       type: String,
       enum: ['active', 'inactive'],

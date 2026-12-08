@@ -2,6 +2,11 @@ const mongoose = require('mongoose');
 
 const driverSchema = new mongoose.Schema(
   {
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: undefined,
+    },
     provider: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Provider',
@@ -52,8 +57,15 @@ const driverSchema = new mongoose.Schema(
       trim: true,
       default: '',
     },
+    profileImage: {
+      type: String,
+      trim: true,
+      default: '',
+    },
   },
   { timestamps: true }
 );
+
+driverSchema.index({ user: 1 }, { unique: true, sparse: true });
 
 module.exports = mongoose.model('Driver', driverSchema);

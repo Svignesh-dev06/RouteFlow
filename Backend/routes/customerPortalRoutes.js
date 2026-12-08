@@ -1,5 +1,6 @@
 const express = require('express');
 const { protect, authorize } = require('../middleware/auth');
+const { upload } = require('../middleware/upload');
 const {
   getCustomerDashboard,
   getAvailableProviders,
@@ -13,6 +14,7 @@ const {
   deleteMyAddress,
   getMyProfile,
   updateMyProfile,
+  uploadCustomerProfileImage,
   getMyTickets,
   createMyTicket,
   replyToMyTicket,
@@ -33,6 +35,7 @@ router.route('/addresses').get(getMyAddresses).post(createMyAddress);
 router.route('/addresses/:id').put(updateMyAddress).delete(deleteMyAddress);
 
 router.route('/profile').get(getMyProfile).put(updateMyProfile);
+router.post('/profile/image', protect, authorize('customer'), upload.single('profileImage'), uploadCustomerProfileImage);
 
 router.route('/support').get(getMyTickets).post(createMyTicket);
 router.post('/support/:id/reply', replyToMyTicket);

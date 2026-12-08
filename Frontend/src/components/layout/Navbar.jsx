@@ -2,12 +2,18 @@ import { useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth';
 
 const titles = {
-  '/dashboard': 'Dashboard',
-  '/customers': 'Customers',
-  '/drivers': 'Drivers',
-  '/vehicles': 'Vehicles',
-  '/routes': 'Routes',
-  '/shipments': 'Shipments',
+  '/admin/dashboard': 'Platform Admin Dashboard',
+  '/admin/customers': 'Customer Management',
+  '/admin/drivers': 'Platform Drivers',
+  '/admin/vehicles': 'Platform Vehicles',
+  '/admin/routes': 'Platform Routes',
+  '/admin/shipments': 'Platform Shipments',
+  '/customer/dashboard': 'Customer Dashboard',
+  '/customer/shipments': 'My Shipments',
+  '/provider/dashboard': 'Provider Dashboard',
+  '/provider/shipments': 'Active Shipments',
+  '/driver/dashboard': 'Driver Operations',
+  '/driver/trips': 'Assigned Trips',
 };
 
 export default function Navbar() {

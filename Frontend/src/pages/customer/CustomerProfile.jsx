@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getMyProfile, updateMyProfile } from '../../services/customerPortalService';
+import { getMyProfile, updateMyProfile, uploadMyProfileImage } from '../../services/customerPortalService';
 import { changePassword } from '../../services/authService';
 import { useAuth } from '../../context/useAuth';
 import Loader from '../../components/common/Loader';
@@ -7,13 +7,15 @@ import errorMessage from '../../services/errorMessage';
 
 export default function CustomerProfile() {
   const { updateAuthState } = useAuth();
-  const [form, setForm] = useState({ name: '', email: '', phone: '', company: '', address: '' });
+  const [form, setForm] = useState({ name: '', email: '', phone: '', company: '', address: '', profileImage: '' });
   const [pwForm, setPwForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [pwSaving, setPwSaving] = useState(false);
   const [msg, setMsg] = useState({ type: '', text: '' });
   const [pwMsg, setPwMsg] = useState({ type: '', text: '' });
+  const [imagePreview, setImagePreview] = useState('');
+  const [imageFile, setImageFile] = useState(null);
 
   useEffect(() => {
     getMyProfile()
@@ -25,11 +27,39 @@ export default function CustomerProfile() {
           phone: customer?.phone || user?.phone || '',
           company: customer?.company || user?.company || '',
           address: customer?.address || '',
+          profileImage: customer?.profileImage || '',
         });
+        setImagePreview(customer?.profileImage || '');
       })
       .catch((err) => setMsg({ type: 'danger', text: errorMessage(err, 'Failed to load profile.') }))
       .finally(() => setLoading(false));
   }, []);
+
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    setImageFile(file);
+    const reader = new FileReader();
+    reader.onload = () => setImagePreview(reader.result);
+    reader.readAsDataURL(file);
+  };
+
+  const handleUploadImage = async () => {
+    if (!imageFile) return;
+    setSaving(true);
+    try {
+      const formData = new FormData();
+      formData.append('profileImage', imageFile);
+      const { data } = await uploadMyProfileImage(formData);
+      setForm({ ...form, profileImage: data.data.profileImage });
+      setImagePreview(data.data.profileImage);
+      setMsg({ type: 'success', text: 'Profile image uploaded successfully.' });
+    } catch (err) {
+      setMsg({ type: 'danger', text: errorMessage(err, 'Failed to upload profile image.') });
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const handleSave = async (e) => {
     e.preventDefault();
@@ -75,7 +105,28 @@ export default function CustomerProfile() {
       <div className="row g-4">
         <div className="col-lg-7">
           <div className="rf-card p-4">
-            <h6 className="fw-bold mb-3">Account Information</h6>
+            <div className="d-flex align-items-center gap-3 mb-4">
+              <div className="position-relative">
+                {imagePreview ? (
+                  <img src={imagePreview} alt="Profile" className="rounded-circle border border-primary" style={{ width: 96, height: 96, objectFit: 'cover' }} />
+                ) : (
+                  <div className="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center border border-primary" style={{ width: 96, height: 96 }}>
+                    <i className="bi bi-person fs-3" />
+                  </div>
+                )}
+                <label className="position-absolute bottom-0 end-0 bg-primary text-white rounded-circle p-2 cursor-pointer" style={{ zIndex: 3 }}>
+                            <input type="file" accept="image/jpeg,image/png,image/webp" className="d-none" onChange={handleImageChange} />
+                  <i className="bi bi-camera-fill fs-5" />
+                </label>
+              </div>
+              <div>
+                <h6 className="fw-bold mb-0">{form.name || 'Customer'}</h6>
+                <small className="text-muted">{form.email}</small>
+              </div>
+              <button type="button" className="btn btn-outline-primary btn-sm ms-auto" onClick={handleUploadImage} disabled={saving || !imageFile}>
+                {saving ? 'Uploading...' : 'Upload Photo'}
+              </button>
+            </div>
             {msg.text && <div className={`alert alert-${msg.type} small py-2`}>{msg.text}</div>}
             <form onSubmit={handleSave}>
               <div className="row g-3">

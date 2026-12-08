@@ -578,9 +578,35 @@ const getProviderAnalytics = async (req, res, next) => {
   }
 };
 
+// ── Provider Profile Image Upload ──────────────────────────────
+const uploadProviderProfileImage = async (req, res, next) => {
+  try {
+    const provider = await Provider.findOne({ user: req.user._id });
+    if (!provider) {
+      return res.status(404).json({ success: false, message: 'Provider profile not found' });
+    }
+    if (!req.file) {
+      return res.status(400).json({ success: false, message: 'No image file provided' });
+    }
+
+    const dataUrl = `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`;
+    provider.profileImage = dataUrl;
+    await provider.save();
+
+    res.status(200).json({
+      success: true,
+      message: 'Profile image uploaded successfully',
+      data: { profileImage: provider.profileImage },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getProviderProfile,
   updateProviderProfile,
+  uploadProviderProfileImage,
   getProviderDashboard,
   getIncomingRequests,
   acceptShipmentRequest,

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getDriverProfile, updateDriverProfile } from '../../services/driverPortalService';
+import { getDriverProfile, updateDriverProfile, uploadDriverProfileImage } from '../../services/driverPortalService';
 import { changePassword } from '../../services/authService';
 import { useAuth } from '../../context/useAuth';
 import PageHeader from '../../components/common/PageHeader';
@@ -15,6 +15,8 @@ export default function DriverProfile() {
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState({ type: '', text: '' });
   const [pwMsg, setPwMsg] = useState({ type: '', text: '' });
+  const [imagePreview, setImagePreview] = useState('');
+  const [imageFile, setImageFile] = useState(null);
 
   useEffect(() => {
     getDriverProfile()
@@ -27,6 +29,7 @@ export default function DriverProfile() {
           address: d.address || '',
           availability: d.availability || 'available',
         });
+        setImagePreview(d.profileImage || '');
       })
       .catch((err) => setMsg({ type: 'danger', text: errorMessage(err, 'Failed to load profile.') }))
       .finally(() => setLoading(false));
@@ -43,6 +46,36 @@ export default function DriverProfile() {
       setMsg({ type: 'success', text: 'Driver profile updated.' });
     } catch (err) {
       setMsg({ type: 'danger', text: errorMessage(err, 'Failed to save profile.') });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    setImageFile(file);
+    const reader = new FileReader();
+    reader.onload = () => setImagePreview(reader.result);
+    reader.readAsDataURL(file);
+  };
+
+  const handleUploadImage = async () => {
+    if (!imageFile) return;
+    setSaving(true);
+    setMsg({ type: '', text: '' });
+    try {
+      const formData = new FormData();
+      formData.append('profileImage', imageFile);
+      const { data } = await uploadDriverProfileImage(formData);
+      const updatedDriver = { ...driver, profileImage: data.data.profileImage };
+      setDriver(updatedDriver);
+      setImagePreview(data.data.profileImage);
+      setImageFile(null);
+      updateAuthState({ driver: updatedDriver });
+      setMsg({ type: 'success', text: 'Profile image uploaded successfully.' });
+    } catch (err) {
+      setMsg({ type: 'danger', text: errorMessage(err, 'Failed to upload profile image.') });
     } finally {
       setSaving(false);
     }
@@ -75,6 +108,26 @@ export default function DriverProfile() {
       <div className="row g-4">
         <div className="col-lg-7">
           <div className="rf-card p-4">
+            <div className="d-flex flex-wrap align-items-center gap-3 mb-4">
+              {imagePreview ? (
+                <img src={imagePreview} alt="Driver profile" className="rounded-circle border" style={{ width: 88, height: 88, objectFit: 'cover' }} />
+              ) : (
+                <div className="rounded-circle bg-light text-secondary border d-flex align-items-center justify-content-center" style={{ width: 88, height: 88 }}>
+                  <i className="bi bi-person-badge fs-3" aria-hidden="true" />
+                </div>
+              )}
+              <div>
+                <h6 className="fw-bold mb-1">{driver?.name || 'Driver profile'}</h6>
+                <small className="text-muted">Add a clear driver profile photo</small>
+              </div>
+              <label className="btn btn-outline-secondary btn-sm ms-auto mb-0">
+                Choose Photo
+                <input type="file" accept="image/jpeg,image/png,image/webp" className="d-none" onChange={handleImageChange} disabled={saving} aria-label="Choose driver profile photo" />
+              </label>
+              <button type="button" className="btn btn-primary btn-sm" onClick={handleUploadImage} disabled={saving || !imageFile}>
+                {saving ? 'Uploading...' : 'Upload Photo'}
+              </button>
+            </div>
             <h6 className="fw-bold mb-3">Driver Details</h6>
             {msg.text && <div className={`alert alert-${msg.type} small py-2`}>{msg.text}</div>}
             <form onSubmit={handleSave}>

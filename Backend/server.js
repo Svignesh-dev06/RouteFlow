@@ -17,6 +17,7 @@ const providerPortalRoutes = require('./routes/providerPortalRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const driverRoutes = require('./routes/driverRoutes');
+const driverPortalRoutes = require('./routes/driverPortalRoutes');
 const vehicleRoutes = require('./routes/vehicleRoutes');
 const routeRoutes = require('./routes/routeRoutes');
 const deliveryProofRoutes = require('./routes/deliveryProofRoutes');
@@ -44,6 +45,7 @@ app.use((req, res, next) => {
   if (
     req.path.startsWith('/api/') &&
     methodsWithBody.includes(req.method) &&
+    !req.is('multipart/form-data') &&
     (!req.body || typeof req.body !== 'object' || Array.isArray(req.body))
   ) {
     return res.status(400).json({ success: false, message: 'A JSON request body is required' });
@@ -101,6 +103,7 @@ app.use('/api/provider', providerPortalRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/drivers', driverRoutes);
+app.use('/api/driver', driverPortalRoutes);
 app.use('/api/vehicles', vehicleRoutes);
 app.use('/api/routes', routeRoutes);
 app.use('/api/delivery-proof', deliveryProofRoutes);

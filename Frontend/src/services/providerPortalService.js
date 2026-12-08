@@ -3,6 +3,11 @@ import api from './api';
 export const getProviderProfile = () => api.get('/provider/profile');
 export const updateProviderProfile = (data) => api.put('/provider/profile', data);
 
+export const uploadProviderProfileImage = (formData) =>
+  api.post('/provider/profile/image', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+
 export const getProviderDashboard = () => api.get('/provider/dashboard');
 export const getIncomingRequests = () => api.get('/provider/requests');
 export const acceptShipmentRequest = (id) => api.patch(`/provider/requests/${id}/accept`, {});

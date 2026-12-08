@@ -25,7 +25,7 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ['customer', 'provider', 'admin'],
+      enum: ['customer', 'provider', 'driver', 'admin'],
       default: 'customer',
     },
     phone: {
@@ -34,6 +34,11 @@ const userSchema = new mongoose.Schema(
       default: '',
     },
     company: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    profileImage: {
       type: String,
       trim: true,
       default: '',
